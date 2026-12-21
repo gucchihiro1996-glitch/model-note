@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>モデル活動ノート</title>
+<meta name="description" content="スマートフォンでタップと入力だけで記入できるモデル活動の記録帳です。活動条件シート、できることチェック、撮影の指示書、撮影後の現場ノートの4つを、選択式のボタンと入力欄で記入して保存します。淡いローズとベージュの柔らかい配色の、手帳のようなフォームアプリです。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf3f4,#1d1518);--card:light-dark(#ffffff,#2a1f23);--ink:light-dark(#3d2c33,#f5e9ed);--sub:light-dark(#7a6168,#cdb4bc);--rose:light-dark(#b45f76,#e79ab0);--blush:light-dark(#f7e2e7,#43303a);--line:light-dark(#ecd2d9,#4d3841);--gold:light-dark(#b8925f,#d9b886);--on:light-dark(#ffffff,#2a1f23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Noto Sans JP",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:linear-gradient(150deg,light-dark(#f8dfe5,#3a2430),light-dark(#f3e6da,#2b2026));padding:22px 16px 14px}
+header .in{max-width:680px;margin:0 auto}
+header .en{font-size:12px;letter-spacing:.3em;color:var(--rose)}
+header h1{margin:2px 0 4px;font-size:32px;line-height:1.1;font-weight:700}
+header p{margin:0;color:var(--sub);font-size:14px}
+#st{display:inline-block;margin-top:8px;font-size:13px;padding:3px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--sub)}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:8px 10px}
+nav button{border:1px solid var(--line);background:var(--card);border-radius:14px;min-height:52px;padding:4px 1px;cursor:pointer;line-height:1.2;font-size:12px}
+nav button b{display:block;font-size:16px;color:var(--rose)}
+nav button[aria-current=page]{background:var(--rose);border-color:var(--rose);color:var(--on)}
+nav button[aria-current=page] b{color:var(--on)}
+nav button:focus-visible,.chip:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+<header><div class="in"><div class="en">MODEL ACTIVITY NOTE</div><h1>モデル活動ノート</h1><p>タップで選んで、必要なところだけ入力。自動で保存されます。</p><span id="st">準備しています…</span></div></header>
+<nav><div class="in" id="tabs"></div></nav>
+<style>
+main{max-width:680px;margin:0 auto;padding:14px 12px 80px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 14px 6px;margin:0 0 14px;box-shadow:0 4px 14px light-dark(rgba(180,95,118,.08),rgba(0,0,0,.25))}
+.sec h2{margin:0 0 10px;font-size:18px;color:var(--rose);font-weight:700}
+.f{margin:0 0 14px}
+.f>label,.lab{display:block;font-size:14px;font-weight:500;margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:99px;min-height:44px;padding:8px 14px;cursor:pointer;font-size:15px;text-align:left}
+.chip[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:var(--on)}
+input[type=text],input[type=number],input[type=date],input[type=time],input[type=tel],textarea,select{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:9px 12px;font-size:16px}
+textarea{min-height:88px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--rose);box-shadow:0 0 0 3px color-mix(in srgb,var(--rose) 25%,transparent)}
+.unit{display:flex;align-items:center;gap:8px}.unit input{flex:1}.unit span{flex:none;color:var(--sub)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.calc{background:var(--blush);border-radius:12px;padding:10px 12px;font-weight:500}
+.calc small{display:block;font-weight:400;color:var(--sub);font-size:13px}
+.info{background:var(--blush);border-radius:14px;padding:10px 12px;margin:0 0 14px;font-size:14px}
+.info.alert{border-left:4px solid var(--rose)}
+.info b{color:var(--rose)}
+.grid{width:100%;border-collapse:separate;border-spacing:4px;margin:0 0 8px}
+.grid th{font-size:12px;font-weight:500;color:var(--sub);text-align:center}
+.grid td:first-child{font-weight:500;width:3.5em;font-size:14px}
+.cell{width:100%;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:18px;cursor:pointer}
+.cell.o{background:light-dark(#e3f2e6,#244034);border-color:light-dark(#9cc9a6,#3d6b55)}
+.cell.t{background:light-dark(#fbf0d9,#4a3c22);border-color:light-dark(#e2c48a,#7a6235)}
+.cell.x{background:light-dark(#f4dada,#4a2a2e);border-color:light-dark(#dca3a8,#7a4249)}
+.hint{font-size:13px;color:var(--sub);margin:-4px 0 12px}
+.ck{display:flex;gap:10px;align-items:flex-start;width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:14px;min-height:48px;padding:10px 12px;cursor:pointer;text-align:left;font-size:15px}
+.ck::before{content:"";flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--rose);margin-top:1px}
+.ck[aria-pressed=true]{border-color:var(--rose);background:var(--blush)}
+.ck[aria-pressed=true]::before{background:var(--rose);box-shadow:inset 0 0 0 3px var(--card)}
+.ckw{margin:0 0 8px}.ckw input{margin-top:6px}
+.rows{display:grid;gap:8px;margin:0 0 8px}
+.rw{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:8px}
+.btn{border:0;background:var(--rose);color:var(--on);border-radius:14px;min-height:48px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:15px}
+.btn.ghost{background:var(--card);color:var(--rose);border:1.5px solid var(--rose)}
+.btn.del{background:transparent;color:var(--sub);border:1.5px solid var(--line);font-weight:500}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.list{display:grid;gap:10px;margin:0 0 14px}
+.item{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer}
+.item b{display:block;font-size:16px}.item span{font-size:13px;color:var(--sub)}
+.empty{color:var(--sub);text-align:center;padding:18px 0}
+table.ref{width:100%;border-collapse:collapse;font-size:14px}
+table.ref th,table.ref td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+table.ref th{color:var(--sub);font-weight:500;font-size:13px}
+.steps{display:grid;gap:8px;margin:0 0 12px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:var(--bg);border:1.5px solid var(--line)}
+.step i{font-style:normal;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--blush);color:var(--rose);font-weight:700}
+.step.now{border-color:var(--rose)}.step.now i{background:var(--rose);color:var(--on)}
+.agg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.agg div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-size:13px}
+.agg b{display:block;font-size:18px;color:var(--rose)}
+.rec{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rec .tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--blush);color:var(--rose);margin-left:4px}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;padding:16px;z-index:20}
+.dlg>div{background:var(--card);border-radius:18px;padding:16px;max-width:520px;width:100%}
+.dlg textarea{min-height:220px;font-size:14px}
+.flow{position:relative;display:grid;gap:0}
+.fl{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;position:relative;padding-bottom:14px}
+.fl:not(.last)::before{content:"";position:absolute;left:19px;top:40px;bottom:0;width:2px;background:var(--line)}
+.fn{width:40px;height:40px;border-radius:50%;background:var(--rose);color:var(--on);display:grid;place-items:center;font-weight:700;position:relative;z-index:1}
+.fb p{margin:6px 0 6px;font-size:14px;color:var(--sub)}
+.fb small{color:var(--sub);font-size:13px}
+.routes{display:grid;gap:8px;margin-top:8px}
+@media(min-width:560px){.routes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.note{font-size:12px;color:var(--sub);text-align:center;margin:20px 0 0}
+</style>
+<main id="app"><p class="empty">読み込んでいます…</p></main>
+<div id="dlg"></div>
+<p class="note">無料・登録不要で使えます。入力内容はこのスマホにだけ保存されます。<br>はじめてでも、自分のペースで。断ってよいこと・扱わない仕事は各シートに明記しています。</p>
+
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const yen=n=>Number(n||0).toLocaleString('ja-JP')+'円';
+const DAYS=['月','火','水','木','金','土','日・祝'];
+const SLOTS=['午前','午後','夕方〜'];
+const LV=['L0 顔なし','L1 パーツのみ','L2 熊本県内の紙媒体・店頭','L3 Webのみ・期間限定','L4 制限なし'];
+const KIND=['ブライダル','ヘアメイク','まつ毛・眉','目元パーツ','ママモデル','その他'];
+const ITEMS=[
+['①','正面・斜め45度・横顔・後ろ姿を、言われてすぐに作れる',2],
+['②','表情を3種類出せる（大きな笑顔・控えめな笑顔・真顔）',2],
+['③','手の置き方を5種類以上できる',2],
+['④','細かい指示に合わせられる',3],
+['⑤','目元のアップで瞬きを抑え、視線を保てる',3],
+['⑥','2時間、集中と表情を保てる',3],
+['⑦','持ち物を指示どおりに準備できる',1],
+['⑧','挨拶ができる・時間を守る・撮影内容をSNSに載せない',1]];
+const STEPS=[['1','はじめて','登録した日から。初心者向けの仕事に出る（⑦⑧）'],['2','なれてきた','基本のポーズと表情を、指示を受けてすぐに出せる（①②③）'],['3','ひとり立ち','細かい指示や長めの撮影に、一人で対応できる（④⑤⑥）'],['4','指名','依頼元から名前を挙げて依頼が来る（①〜⑧を続けて記録）']];
+const NOT='アダルト／水着・下着・グラビア／ヌード／1対1の個人撮影会／ノルマ付きのライブ配信／雇用型の契約';
+
+/* ---------- schemas ---------- */
+const A=[
+{h:'記入日',f:[{t:'date',k:'filled',l:'記入日'},{t:'info',x:'二人で最初に決める内容です。内容が変わったら書き直します（このアプリでは上書き保存。大きく変わったら「文章をコピー」で控えを残してください）。'}]},
+{h:'1. 稼働できる曜日・時間帯',f:[{t:'grid',k:'days',l:'タップで ○ → △ → × → 空欄 と切り替わります'},{t:'info',x:'○ 対応できる　△ 相談すれば対応できる　× 対応できない'},{t:'text',k:'dayMemo',l:'備考（曜日ごとの事情など）'},{t:'num',k:'maxCases',l:'月に受ける件数の上限',u:'件'},{t:'num',k:'maxHours',l:'1日の拘束時間の上限',u:'時間'},{t:'num',k:'leadDays',l:'依頼から撮影日まで最低限ほしい日数',u:'日'}]},
+{h:'2. 活動する地域',f:['熊本市内','熊本県内（熊本市以外）','福岡市内','福岡県内（福岡市以外）','上記以外'].flatMap((a,i)=>[{t:'one',k:'area'+i,l:a,o:['可','条件付き','不可']},{t:'text',k:'areaC'+i,ph:'条件（移動手段・帰宅時刻・交通費など）',sub:1}])},
+{h:'3. 顔出しレベル（どこまで受けるか）',f:[{t:'many',k:'face',l:'受けるレベル（いくつでも）',o:['L0 顔なし（手元・後ろ姿・首から下など）','L1 パーツのみ（目元・眉・まつ毛・髪・手など）','L2 顔あり。熊本県内の紙媒体・店頭の掲示に限る','L3 顔あり。Webのみで、掲載期間を決めたもの','L4 制限なし']},{t:'num',k:'l3m',l:'L3の掲載期間の上限',u:'か月'},{t:'one',k:'faceMax',l:'受ける上限のレベル',o:['L0','L1','L2','L3','L4']}]},
+{h:'4. やりたい種類・やらない種類',f:[...['ブライダル（ドレス・和装）','ヘアメイク（サロン作品・メニュー写真）','まつ毛・眉（施術の事例写真）','目元パーツ（コスメ・アイケア）','ママモデル','その他'].map((a,i)=>({t:'one',k:'kind'+i,l:a,o:['やりたい','条件付きでやる','やらない']})),{t:'text',k:'kindOther',l:'「その他」の内容'},{t:'info',a:1,x:'<b>どの場合も扱わない仕事（相談の対象外）</b><br>'+NOT}]},
+{h:'5. 収入の目標と扶養の確認',f:[{t:'num',k:'incM',l:'月の収入目標（目安）',u:'円／月'},{t:'num',k:'incY',l:'年間の収入見込み（目安）',u:'円／年'},{t:'num',k:'avg',l:'1件あたり平均',u:'円'},{t:'num',k:'perM',l:'月の件数',u:'件'},{t:'calc',k:'yearCalc',l:'計算の前提',fn:v=>v.avg&&v.perM?`${yen(v.avg)} × 月${v.perM}件 × 12か月 ＝ <b>${yen(v.avg*v.perM*12)}</b>`:'1件あたり平均と月の件数を入れると計算します'},{t:'info',x:'扶養・税金の数字はここでは決めません。確認できたらチェックします。'},{t:'chkd',k:'tax1',l:'税理士に、所得の区分・確定申告が必要かどうか・経費の扱いを確認した'},{t:'chkd',k:'tax2',l:'健康保険の窓口に、扶養のままでいられる収入の範囲と判定の方法を確認した'},{t:'chk',k:'tax3',l:'確認した結果を見て、年間の収入見込みを調整するかどうか決めた'},{t:'area',k:'taxMemo',l:'確認結果のメモ'}]},
+{h:'6. NG条件（受けない・その場でやめる条件）',f:['事前に聞いていた内容と現場の内容が違う','露出が事前の説明より多い','密室での撮影、または1対1になる状況','顔出しレベルが事前の約束を超える','使用媒体・期間・地域が書面（メッセージ可）で示されていない','撮影内容に関係ない飲食・会食への誘い','先方の連絡先・事業者の名前が確認できない','その他'].map((a,i)=>({t:'chkm',k:'ng'+i,l:a}))},
+{h:'7. 連絡手段',f:[{t:'one',k:'ctM',l:'本人とマネージャーの連絡手段',o:['LINE','電話','その他']},{t:'text',k:'ctO',ph:'その他の場合',sub:1},{t:'one',k:'ctW',l:'依頼元との窓口',o:['マネージャーのみ','本人も直接やり取りする']},{t:'num',k:'reply',l:'返信の目安',u:'時間以内'},{t:'num',k:'night',l:'この時刻以降の返信は翌日に回す',u:'時'},{t:'info',x:'撮影当日の緊急連絡：電話（番号は案件ごとの指示書に書く）'},{t:'one',k:'tell',l:'本人の連絡先を依頼元へ伝えるか',o:['伝えない','伝える']},{t:'text',k:'tellR',ph:'伝える場合の範囲',sub:1}]},
+{h:'合意',f:[{t:'text',k:'signS',l:'本人（名前）'},{t:'text',k:'signM',l:'マネージャー（名前）'},{t:'date',k:'review',l:'次に見直す日'}]}
+];
+const CK=k=>({t:'chk',k,l:'確認した',small:1});
+const C=[
+{h:'1. 案件の基本',f:[{t:'text',k:'name',l:'案件名'},{t:'text',k:'client',l:'依頼元（事業者名）'},{t:'one',k:'kind',l:'撮影の種類',o:KIND},{t:'date',k:'date',l:'日付'},{t:'pair',l:'撮影時間',a:{t:'time',k:'start'},b:{t:'time',k:'end'}},{t:'num',k:'hours',l:'拘束の予定',u:'時間'},{t:'calc',k:'meet',l:'集合時間（撮影開始の15分前）',fn:v=>{if(!v.start)return '開始時刻を入れると計算します';const[h,m]=v.start.split(':').map(Number),t=h*60+m-15;return `<b>${String(Math.floor((t+1440)%1440/60)).padStart(2,'0')}:${String((t+1440)%60).padStart(2,'0')}</b>`}},{t:'text',k:'addr',l:'集合場所の住所'},{t:'text',k:'bldg',l:'建物名・部屋'},{t:'pair',l:'現場の責任者',a:{t:'text',k:'boss',ph:'名前'},b:{t:'text',k:'bossR',ph:'役割'}},{t:'trio',l:'現場の人数（名）',k:['nS','nH','nO'],ph:['撮影','ヘアメイク','その他']},{t:'one',k:'acc',l:'同行',o:['マネージャーが同行する','同行しない']},{t:'text',k:'accW',ph:'同行しない理由',sub:1}]},
+{h:'2. 撮影の流れ（予定）',f:[{t:'rows',k:'flow',d:['到着・挨拶・着替え','ヘアメイク','撮影（カット1：）','撮影（カット2：）','休憩','撮影（カット3：）','撮影の終了・着替え・解散']}]},
+{h:'3. 使用許諾の要点',f:[{t:'info',x:'撮影前に書面またはメッセージで確認したものを記録します。'},{t:'many',k:'media',l:'使う媒体',o:['チラシ・パンフレット','店頭での掲示','Webサイト','SNS','広告','その他']},CK('mediaOk'),{t:'pair',l:'使う期間',a:{t:'date',k:'from'},b:{t:'date',k:'to'}},CK('periodOk'),{t:'many',k:'region',l:'使う地域',o:['熊本県内','福岡県内','全国','その他']},CK('regionOk'),{t:'one',k:'sec',l:'二次利用（ほかの用途への転用）',o:['なし','あり']},{t:'text',k:'secW',ph:'ありの場合の内容',sub:1},CK('secOk'),{t:'one',k:'sns',l:'本人のSNSへの掲載',o:['不可','可']},{t:'date',k:'snsD',l:'解禁日'},CK('snsOk'),{t:'one',k:'nm',l:'名前の表記',o:['なし','あり']},{t:'text',k:'nmT',ph:'ありの場合の表記',sub:1},CK('nmOk')]},
+{h:'4. 顔出しレベルの確認',f:[{t:'one',k:'lv',l:'この案件のレベル',o:LV},{t:'chk',k:'lv1',l:'活動条件シートで決めた上限を超えていない'},{t:'chk',k:'lv2',l:'本人がこのレベルを確認した'}]},
+{h:'5. 持ち物と当日の状態',f:[{t:'one',k:'uw',l:'下着の色',o:['ベージュ（肌色）','白','黒','指定なし']},{t:'text',k:'strap',ph:'ストラップの有無',sub:1},{t:'chk',k:'uwOk',l:'準備した',small:1},{t:'text',k:'shoes',l:'靴（種類・色）',ph:'例：白かベージュの飾りのないパンプス'},{t:'chk',k:'shOk',l:'準備した',small:1},{t:'one',k:'mk',l:'メイク',o:['すっぴんで来る','ベースのみ','フルメイクで来る']},{t:'chk',k:'mkOk',l:'準備した',small:1},{t:'many',k:'hair',l:'髪の状態',o:['洗って乾かし、スタイリング剤を付けない','巻かない','結んだ跡を付けない']},{t:'chk',k:'hrOk',l:'準備した',small:1},{t:'many',k:'lash',l:'まつ毛・眉',o:['エクステなし','つけまつ毛なし','眉は整えておく','指定なし']},{t:'chk',k:'lsOk',l:'準備した',small:1},{t:'one',k:'nail',l:'ネイル',o:['オフ','ヌードカラーのみ','指定なし']},{t:'chk',k:'nlOk',l:'準備した',small:1},{t:'one',k:'cos',l:'衣装',o:['先方が用意する','持参する']},{t:'text',k:'cosW',ph:'持参する場合の内容',sub:1},{t:'chk',k:'csOk',l:'準備した',small:1},{t:'chk',k:'etc',l:'その他：ヘアゴム・ピン、肌色の絆創膏、上に羽織るもの、飲み物、この指示書'}]},
+{h:'6. 当日のよくある指示と動き方',f:[{t:'ref'}]},
+{h:'7. 困ったときの合図と、断ってよいこと',f:[{t:'text',k:'signal',l:'合図（本人とマネージャーで事前に決める）',ph:'例：「お手洗いに行ってきます」＝現場を離れて相談したい'},{t:'info',a:1,x:'<b>次のことは、その場で断ってかまいません。</b>断ると決めるのは本人です。その後の依頼元とのやり取りはマネージャーが行います。<br>・内容が事前に聞いていたものと違う<br>・露出が事前の説明より多い、または扱わない仕事に当たる<br>・密室での撮影になる<br>・1対1の状況になる<br>・顔出しレベルが事前の約束を超える'}]},
+{h:'8. 緊急連絡先',f:[{t:'pair',l:'マネージャー',a:{t:'text',k:'mN',ph:'名前'},b:{t:'tel',k:'mT',ph:'電話番号'}},{t:'pair',l:'現場の責任者（依頼元）',a:{t:'text',k:'bN',ph:'名前'},b:{t:'tel',k:'bT',ph:'電話番号'}},{t:'text',k:'land',l:'現場の住所・最寄りの目印'}]},
+{h:'9. 終了後の流れ',f:['現場の責任者に挨拶してから帰る','解散したらマネージャーに「終了」と連絡する','撮影の内容・写真は、解禁日まで（または許可が出るまで）SNSに載せない','48時間以内に現場ノートを書く','交通費の領収書・記録を保管する'].map((a,i)=>({t:'chk',k:'end'+i,l:a}))}
+];
+const D=[
+{h:'1. 案件の記録',f:[{t:'pair',l:'記入日／撮影日',a:{t:'date',k:'filled'},b:{t:'date',k:'shot'}},{t:'text',k:'client',l:'依頼元'},{t:'text',k:'name',l:'案件名'},{t:'one',k:'kind',l:'ジャンル',o:KIND},{t:'one',k:'lv',l:'顔出しレベル',o:['L0','L1','L2','L3','L4']},{t:'pair',l:'拘束時間（開始／終了）',a:{t:'time',k:'from'},b:{t:'time',k:'to'}},{t:'calc',k:'dur',l:'合計',fn:v=>{if(!v.from||!v.to)return '開始と終了を入れると計算します';const m=t=>t.split(':').map(Number).reduce((a,b)=>a*60+b),d=(m(v.to)-m(v.from)+1440)%1440;return `<b>${Math.floor(d/60)}時間${d%60}分</b>`}},{t:'num',k:'diff',l:'予定との差',u:'分'}]},
+{h:'2. お金の記録',f:[{t:'num',k:'pay',l:'報酬',u:'円'},{t:'one',k:'payT',l:'',o:['税込','税抜']},{t:'one',k:'gs',l:'源泉徴収',o:['あり','なし','不明']},{t:'num',k:'gsA',l:'源泉徴収の額',u:'円'},{t:'one',k:'tr',l:'交通費',o:['依頼元が支払う','自分で負担']},{t:'num',k:'trA',l:'交通費の額',u:'円'},{t:'calc',k:'net',l:'実際に手元に残る金額',fn:v=>{const g=v.gs==='あり'?+v.gsA||0:0,t=v.tr==='自分で負担'?+v.trA||0:0;return `報酬 ${yen(v.pay)} − 源泉徴収 ${yen(g)} − 自分で負担した交通費 ${yen(t)} ＝ <b>${yen((+v.pay||0)-g-t)}</b>`}},{t:'date',k:'payD',l:'支払予定日'},{t:'chkd',k:'paid',l:'入金を確認した'}]},
+{h:'3. 振り返り',f:[{t:'area',k:'good',l:'良かった点'},{t:'area',k:'bad',l:'困った点'},{t:'area',k:'quote',l:'依頼元からの指示・評価（言われた言葉をそのまま）'},{t:'text',k:'quoteW',l:'言った人'},{t:'one',k:'safe',l:'安全面で気になったこと',o:['なし','あり']},{t:'text',k:'safeW',ph:'ありの場合の内容',sub:1},{t:'area',k:'prac',l:'次の撮影までに練習すること'}]},
+{h:'4. できることチェックへの書き写し',f:[{t:'refl'}]},
+{h:'5. 写真の公開',f:[{t:'one',k:'pub',l:'自分の実績として公開してよいか',o:['可','不可','確認中']},{t:'date',k:'pubAsk',l:'依頼元に確認した日'},{t:'date',k:'pubFrom',l:'公開してよい日（解禁日）'},{t:'many',k:'pubW',l:'公開してよい場所',o:['プロフィール資料','SNS','Webサイト']},{t:'text',k:'credit',l:'条件（クレジットの表記など）'}]}
+];
+const REF=[['「目線ください」','カメラを見てほしい','レンズの中心を見る。顔の向きは変えない'],['「あご引いて」','あごが上がっている','あごを少し首の方へ引く。上目づかいにならない程度で止める'],['「目線外して」','カメラを見ないでほしい','指定がなければ、斜め下か遠くの1点を見る'],['「動きください」','続けてポーズを変えてほしい','シャッターの音に合わせて、手・顔の角度・体重をかける足を少しずつ変える'],['「キープ」','そのまま止まってほしい','表情も姿勢も変えずに止まる'],['「瞬き我慢してください」','目元を撮っている','合図の前に1回瞬きをしてから、視線を保つ'],['「右」「左」','向き・動く方向','カメラから見た方向か自分から見た方向か、分からなければ聞く']];
+
+/* ---------- state & storage ---------- */
+const S={tab:'S',edit:null};
+const data={start:{},cond:{},bmeta:{},checks:{},C:{},D:{}};
+let db=null,ready=false;
+const PATH={start:'app/start',cond:'app/cond',bmeta:'app/bmeta',checks:'checks',C:'guides',D:'notes'};
+const loc={get(k){try{return JSON.parse(localStorage.getItem('mnote_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('mnote_'+k,JSON.stringify(v))}catch(e){}}};
+const st=t=>{document.getElementById('st').textContent=t};
+const timers={},chain={},pend={};
+function persist(type,id){
+  const key=type+(id?'/'+id:'');pend[key]=1;st('保存中…');clearTimeout(timers[key]);
+  timers[key]=setTimeout(()=>{
+    const obj=JSON.parse(JSON.stringify(id?data[type][id]:data[type]));
+    chain[key]=(chain[key]||Promise.resolve()).then(()=>db?db.doc(id?PATH[type]+'/'+id:PATH[type]).set(obj):loc.set(type,data[type]))
+      .then(()=>{delete pend[key];st('保存しました（このスマホ内）')})
+      .catch(()=>{st('保存できませんでした。通信を確認してください')});
+  },600);
+}
+function remove(type,id){delete data[type][id];if(db)db.doc(PATH[type]+'/'+id).delete().catch(()=>st('削除できませんでした'));else loc.set(type,data[type])}
+function cur(){if(S.tab==='A')return data.cond;if(S.edit)return data[S.edit.type][S.edit.id];return null}
+
+/* ---------- field rendering ---------- */
+const g=(v,k)=>v[k];
+function chip(k,o,on,multi){return `<button type="button" class="chip" data-k="${k}" data-o="${esc(o)}" data-m="${multi?1:''}" aria-pressed="${on}">${esc(o)}</button>`}
+function inp(f,v){const typ={num:'number',date:'date',time:'time',tel:'tel'}[f.t]||'text';return `<input id="f_${f.k}" type="${typ}" ${f.t==='num'?'inputmode="numeric"':''} data-k="${f.k}" value="${esc(g(v,f.k))}" placeholder="${esc(f.ph||'')}" aria-label="${esc(f.l||f.ph||f.k)}">`}
+function field(f,v){
+  const L=f.l?`<label for="f_${f.k}">${esc(f.l)}</label>`:'';
+  switch(f.t){
+  case 'text':case 'date':case 'time':case 'tel':return `<div class="f"${f.sub?' style="margin-top:-6px"':''}>${L}${inp(f,v)}</div>`;
+  case 'num':return `<div class="f">${L}<div class="unit">${inp(f,v)}<span>${esc(f.u||'')}</span></div></div>`;
+  case 'area':return `<div class="f">${L}<textarea id="f_${f.k}" data-k="${f.k}">${esc(g(v,f.k))}</textarea></div>`;
+  case 'one':return `<div class="f">${f.l?`<span class="lab">${esc(f.l)}</span>`:''}<div class="chips">${f.o.map(o=>chip(f.k,o,v[f.k]===o)).join('')}</div></div>`;
+  case 'many':return `<div class="f"><span class="lab">${esc(f.l)}</span><div class="chips">${f.o.map(o=>chip(f.k,o,(v[f.k]||[]).includes(o),1)).join('')}</div></div>`;
+  case 'chk':return `<div class="ckw"${f.small?' style="margin-top:-6px;margin-bottom:14px"':''}><button type="button" class="ck" data-c="${f.k}" aria-pressed="${!!v[f.k]}">${esc(f.l)}</button></div>`;
+  case 'chkd':return `<div class="ckw"><button type="button" class="ck" data-c="${f.k}" aria-pressed="${!!v[f.k]}">${esc(f.l)}</button><input id="f_${f.k}D" type="date" data-k="${f.k}D" value="${esc(v[f.k+'D'])}" aria-label="確認日"></div>`;
+  case 'chkm':return `<div class="ckw"><button type="button" class="ck" data-c="${f.k}" aria-pressed="${!!v[f.k]}">${esc(f.l)}</button>${v[f.k]?`<input id="f_${f.k}M" type="text" data-k="${f.k}M" value="${esc(v[f.k+'M'])}" placeholder="メモ" aria-label="メモ">`:''}</div>`;
+  case 'pair':return `<div class="f"><span class="lab">${esc(f.l)}</span><div class="row2">${inp(f.a,v)}${inp(f.b,v)}</div></div>`;
+  case 'trio':return `<div class="f"><span class="lab">${esc(f.l)}</span><div class="row2" style="grid-template-columns:repeat(3,minmax(0,1fr))">${f.k.map((k,i)=>inp({t:'num',k,ph:f.ph[i]},v)).join('')}</div></div>`;
+  case 'calc':return `<div class="f"><span class="lab">${esc(f.l)}</span><div class="calc" data-calc="${f.k}">${f.fn(v)}</div></div>`;
+  case 'info':return `<div class="info${f.a?' alert':''}">${f.x}</div>`;
+  case 'grid':return `<div class="f"><span class="lab">${esc(f.l)}</span><table class="grid"><tr><th></th>${SLOTS.map(s=>`<th>${s}</th>`).join('')}</tr>${DAYS.map((d,r)=>`<tr><td>${d}</td>${SLOTS.map((s,c)=>{const x=(v.days||{})[r+'_'+c]||'';return `<td><button type="button" class="cell ${({'○':'o','△':'t','×':'x'})[x]||''}" data-g="${r}_${c}" aria-label="${d} ${s} ${x||'未選択'}">${x}</button></td>`}).join('')}</tr>`).join('')}</table></div>`;
+  case 'rows':{const rows=v[f.k]||f.d.map(c=>({t:'',c}));return `<div class="rows">${rows.map((r,i)=>`<div class="rw"><input type="time" id="f_${f.k}_${i}_t" data-r="${f.k}.${i}.t" value="${esc(r.t)}" aria-label="時刻"><input type="text" id="f_${f.k}_${i}_c" data-r="${f.k}.${i}.c" value="${esc(r.c)}" aria-label="内容"></div>`).join('')}</div><div class="bar"><button type="button" class="btn ghost" data-addrow="${f.k}">行を追加</button></div>`}
+  case 'ref':return `<div style="overflow-x:auto"><table class="ref"><tr><th>言われる言葉</th><th>意味</th><th>動き方</th></tr>${REF.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div><p class="hint" style="margin-top:8px">分からない指示を聞き返すのは問題ありません（例：「カメラから見て右ですか」）。</p>`;
+  case 'refl':{const rows=v.refl||[{},{},{}];return rows.map((r,i)=>`<div class="f"><span class="lab">${i+1}件目</span><div class="chips" style="margin-bottom:6px">${ITEMS.map(it=>`<button type="button" class="chip" data-rf="${i}" data-rk="item" data-o="${it[0]}" aria-pressed="${r.item===it[0]}">${it[0]}</button>`).join('')}</div><div class="chips" style="margin-bottom:6px">${['できた','もう少し'].map(o=>`<button type="button" class="chip" data-rf="${i}" data-rk="res" data-o="${o}" aria-pressed="${r.res===o}">${o}</button>`).join('')}</div><input type="text" id="f_refl_${i}" data-r="refl.${i}.why" value="${esc(r.why)}" placeholder="根拠（どの場面で）" aria-label="根拠"></div>`).join('')+`<div class="bar"><button type="button" class="btn ghost" data-addrefl>行を追加</button><button type="button" class="btn" data-copyB>できることチェックに書き写す</button></div>${v.copied?`<p class="hint">書き写し済み（${esc(v.copied)}）</p>`:''}`}
+  }
+  return '';
+}
+const sections=(sch,v)=>sch.map(s=>`<section class="sec"><h2>${esc(s.h)}</h2>${s.f.map(f=>field(f,v)).join('')}</section>`).join('');
+
+/* ---------- views ---------- */
+const TABS=[['S','はじめる'],['A','条件'],['B','チェック'],['C','指示書'],['D','現場ノート']];
+function render(){
+  document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button type="button" data-tab="${k}" aria-current="${S.tab===k?'page':'false'}"><b>${k==='S'?'0':k}</b>${l}</button>`).join('');
+  const app=document.getElementById('app');
+  if(!ready){app.innerHTML='<p class="empty">読み込んでいます…</p>';return}
+  if(S.tab==='S')app.innerHTML=viewS();
+  else if(S.tab==='A')app.innerHTML=`<div class="bar"><button type="button" class="btn ghost" data-copy>文章をコピー（LINEなどに貼る）</button></div>`+sections(A,data.cond);
+  else if(S.tab==='B')app.innerHTML=viewB();
+  else app.innerHTML=S.edit?viewEdit():viewList();
+  window.claude?.hot?.snapshot?.(()=>({tab:S.tab,edit:S.edit}));
+}
+function viewList(){
+  const t=S.tab,map=data[t],ids=Object.keys(map).sort((a,b)=>String(map[b].date||map[b].shot||map[b]._c).localeCompare(String(map[a].date||map[a].shot||map[a]._c)));
+  const name=t==='C'?'指示書':'現場ノート';
+  return `<section class="sec"><h2>${name}</h2><p class="hint" style="margin:0 0 12px">${t==='C'?'案件ごとに1枚。撮影の3日前までに作って渡します。':'撮影後48時間以内に書きます。'}</p><div class="bar"><button type="button" class="btn" data-new>＋ 新しい${name}</button></div></section><div class="list">${ids.length?ids.map(id=>{const v=map[id];return `<button type="button" class="item" data-open="${id}"><b>${esc(v.name||'（案件名なし）')}</b><span>${esc(v.date||v.shot||'日付未入力')}　${esc(v.client||'')}</span></button>`}).join(''):`<p class="empty">まだありません</p>`}</div>`;
+}
+function viewEdit(){
+  const {type,id}=S.edit,v=data[type][id];if(!v){S.edit=null;return viewList()}
+  return `<div class="bar"><button type="button" class="btn ghost" data-back>← 一覧へ</button><button type="button" class="btn ghost" data-copy>文章をコピー</button><button type="button" class="btn del" data-del>削除</button></div>`+sections(type==='C'?C:D,v);
+}
+function viewB(){
+  const m=data.bmeta,recs=Object.entries(data.checks).sort((a,b)=>String(b[1].date).localeCompare(String(a[1].date)));
+  const cnt=ITEMS.map(it=>({k:it[0],ok:recs.filter(r=>r[1].item===it[0]&&r[1].res==='できた').length,mo:recs.filter(r=>r[1].item===it[0]&&r[1].res==='もう少し').length}));
+  const nb=S.nb||(S.nb={date:today()});
+  return `<section class="sec"><h2>できることチェック（成長記録）</h2><div class="info">点数を付けたり、ふるい分けたりするための記録ではありません。<b>「できなかった」と判定する欄はありません。</b>「できた」か「もう少し」で残します。「もう少し」は次の撮影の前に練習する内容です。</div>
+  <span class="lab">今のステップ（タップで選ぶ）</span><div class="steps">${STEPS.map(s=>`<button type="button" class="step${m.step===s[0]?' now':''}" data-step="${s[0]}" style="cursor:pointer;text-align:left;font:inherit;color:inherit"><i>${s[0]}</i><span><b>${s[1]}</b><br><small>${s[2]}</small></span></button>`).join('')}</div>
+  <p class="hint">次のステップへ進む目安（案）：その段階の項目で、別々の案件で「できた」が2回記録されたら、二人で記録を見て話し合います。</p></section>
+  <section class="sec"><h2>記録する</h2>
+  <div class="f"><label for="nb_date">日付</label><input id="nb_date" type="date" data-nb="date" value="${esc(nb.date)}"></div>
+  <div class="f"><label for="nb_case">案件名（練習なら「練習」）</label><input id="nb_case" type="text" data-nb="case" value="${esc(nb.case)}"></div>
+  <div class="f"><span class="lab">項目</span><div class="chips">${ITEMS.map(it=>`<button type="button" class="chip" data-nbo="item" data-o="${it[0]}" aria-pressed="${nb.item===it[0]}">${it[0]} ${esc(it[1])}</button>`).join('')}</div></div>
+  <div class="f"><span class="lab">結果</span><div class="chips">${['できた','もう少し'].map(o=>`<button type="button" class="chip" data-nbo="res" data-o="${o}" aria-pressed="${nb.res===o}">${o}</button>`).join('')}</div></div>
+  <div class="f"><label for="nb_memo">メモ（言われたこと・次に練習すること）</label><input id="nb_memo" type="text" data-nb="memo" value="${esc(nb.memo)}"></div>
+  <div class="bar"><button type="button" class="btn" data-addrec>記録する</button></div></section>
+  <section class="sec"><h2>項目ごとの集計</h2><div class="agg">${cnt.map(c=>`<div>${c.k}<b>${c.ok}</b>もう少し ${c.mo}</div>`).join('')}</div>
+  <div class="f"><label for="f_talk">話し合った日</label><input id="f_talk" type="date" data-bm="talk" value="${esc(m.talk)}"></div>
+  <div class="f"><label for="f_next">次に練習すること</label><input id="f_next" type="text" data-bm="next" value="${esc(m.next)}"></div></section>
+  <section class="sec"><h2>これまでの記録（${recs.length}件）</h2>${recs.length?recs.map(([id,r])=>`<div class="rec"><div>${esc(r.date)}　${esc(r.case)}<span class="tag">${esc(r.item)} ${esc(r.res)}</span>${r.memo?`<br><small>${esc(r.memo)}</small>`:''}</div><button type="button" class="btn del" style="min-height:44px;padding:6px 12px" data-delrec="${id}">削除</button></div>`).join(''):'<p class="empty">まだありません</p>'}</section>`;
+}
+
+
+/* ---------- start (はじめる) ---------- */
+const INFO=[
+['i1','活動名','本名で出すか、下の名前だけ・ひらがな表記などにするか'],
+['i2','身長・服と靴のサイズ・スリーサイズ','事務所の応募書類で求められることが多い項目です'],
+['i3','髪の長さと色・まつ毛や眉の状態','ヘアメイク・目元の仕事では、写真と一緒に必ず見られます'],
+['i4','写真2枚：バストアップと全身（3か月以内）','スマホ撮影でよいかは応募先に確認。自然光・無加工・シンプルな服で'],
+['i5','やりたい種類と顔出しレベル','「A 条件」タブで決めます'],
+['i6','稼働できる曜日・時間帯、熊本・福岡の範囲','「A 条件」タブで決めます'],
+['i7','経験','モデル経験なし。前撮りで撮影経験あり、と正直に書きます'],
+['i8','連絡の窓口','マネージャー（マネージャー役）。本人の連絡先を先方に伝えるかは「A 条件」で決めます'],
+['i9','報酬を受け取る本人名義の口座','用意だけしておきます（口座番号はこのアプリに入力しません）'],
+['i10','扶養・税金の確認結果','税理士・健康保険の窓口に確認してから、年間の上限を決めます']];
+const FLOW=[
+{k:'f1',t:'二人で話し合う',w:'マネージャー・本人',d:'本当にやりたいか、どこまでやるかを本人の言葉で確認。無理だと思ったらいつでもやめられる前提で'},
+{k:'f2',t:'活動の条件を決める',w:'二人',d:'「A 条件」タブを記入。曜日・地域・顔出し・やりたい仕事・NG条件・合図の言葉',go:'A'},
+{k:'f3',t:'扶養・税金を確認する',w:'マネージャー',d:'税理士と健康保険の窓口へ。結果で年間の上限を決める'},
+{k:'f4',t:'家で練習して記録する',w:'本人（撮影はマネージャー）',d:'スマホで①向き ②表情 ③手 ⑤目元を練習し、「B チェック」に記録',go:'B'},
+{k:'f5',t:'プロフィール用の写真を撮る',w:'二人',d:'自然光でバストアップと全身。まずはスマホで十分'},
+{k:'f6',t:'プロフィールシート第1版を作る',w:'マネージャー',d:'写真・サイズ・やりたい種類・できることをA4／スマホ1枚に'}];
+const ROUTES=[
+{k:'r1',t:'作品撮りモデル',d:'minimoで美容師・アイリストの募集に応募。サロン内の撮影に限る。費用0円〜'},
+{k:'r2',t:'事務所に登録',d:'登録料・レッスン料が0円で専属でない事務所に。費用・専属・露出の扱いをメールで確認してから応募'},
+{k:'r3',t:'実践レッスン',d:'ジャンルに特化した単発の実践レッスン。カメラの前で慣れる。長期コースや「仕事紹介つき」の有料講座は選ばない'}];
+const FLOW2=[
+{k:'g1',t:'依頼や募集を見つけたら、受ける前に確認',w:'マネージャー',d:'先方の名前・連絡先、撮影内容、露出、使う媒体と期間、場所。1つでも分からなければ受けない'},
+{k:'g2',t:'指示書を作って渡す',w:'マネージャー',d:'撮影の3日前までに「C 指示書」を作成',go:'C'},
+{k:'g3',t:'はじめての撮影（同行あり）',w:'本人・マネージャー',d:'15分前に到着。合図の言葉を決めておく。内容が違えばその場で断ってよい'},
+{k:'g4',t:'現場ノートを書く',w:'二人',d:'48時間以内に「D 現場ノート」。最後のボタンで「B チェック」に書き写し',go:'D'}];
+const doneCount=()=>{const all=[...INFO,...FLOW,...ROUTES,...FLOW2].map(x=>x[0]||x.k);const n=all.filter(k=>data.start[k]).length;return n+' / '+all.length+' 完了'};
+const stepBox=(s,i,pre)=>`<div class="fl"><div class="fn">${pre}${i+1}</div><div class="fb"><button type="button" class="ck" data-s="${s.k}" aria-pressed="${!!data.start[s.k]}"><span><b>${esc(s.t)}</b><br><small>${esc(s.w)}</small></span></button><p>${esc(s.d)}</p>${s.go?`<button type="button" class="btn ghost" data-goto="${s.go}" style="min-height:44px;padding:6px 14px">${s.go} タブを開く</button>`:''}</div></div>`;
+function viewS(){
+  return `<section class="sec"><h2>活動を始めるまでの流れ</h2><p class="hint" style="margin:0 0 12px">終わったものをタップするとチェックが付きます。<b id="sdone">${doneCount()}</b></p>
+  <div class="flow">${FLOW.map((s,i)=>stepBox(s,i,'')).join('')}
+  <div class="fl"><div class="fn">7</div><div class="fb"><b>最初の入口を選ぶ（いくつでも・同時でも可）</b><div class="routes">${ROUTES.map(r=>`<button type="button" class="ck rt" data-s="${r.k}" aria-pressed="${!!data.start[r.k]}"><span><b>${esc(r.t)}</b><br><small>${esc(r.d)}</small></span></button>`).join('')}</div></div></div>
+  ${FLOW2.map((s,i)=>stepBox(s,i+7,'')).join('')}
+  <div class="fl last"><div class="fn">↺</div><div class="fb"><b>2件目以降はくり返し</b><p>「できた」が増えたらステップを話し合い、仕事の幅を広げます。</p></div></div></div></section>
+  <section class="sec"><h2>本人について準備する情報</h2><p class="hint" style="margin:0 0 12px">応募やプロフィールに使う、必要なものだけです。用意できたらタップ。</p>${INFO.map(x=>`<div class="ckw"><button type="button" class="ck" data-s="${x[0]}" aria-pressed="${!!data.start[x[0]]}"><span><b>${esc(x[1])}</b><br><small>${esc(x[2])}</small></span></button></div>`).join('')}
+  <div class="info alert"><b>入力しない情報</b><br>口座番号・マイナンバー・住所の番地・家族や健康のことは、このアプリにも応募書類にも書きません（必要になったら、その時に必要な相手にだけ伝えます）。</div></section>
+  <section class="sec"><h2>データの保存と引っ越し</h2><p class="hint" style="margin:0 0 10px">入力した内容は、このスマホのこのブラウザの中だけに保存されます（サーバーには送られません）。機種変更や別のスマホへ移すときは、バックアップの文字をコピーして、新しいスマホで貼り付けます。</p>
+  <div class="bar"><button type="button" class="btn ghost" data-backup>バックアップをコピー</button><button type="button" class="btn ghost" data-restore>バックアップを貼り付けて戻す</button></div><div id="rs"></div></section>`;
+}
+
+/* ---------- text export ---------- */
+function toText(sch,v,title){
+  const out=[title];
+  sch.forEach(s=>{const lines=[];s.f.forEach(f=>{
+    const val=k=>v[k];
+    if(['text','date','time','tel','area'].includes(f.t)&&val(f.k))lines.push(`${f.l||f.ph}：${val(f.k)}`);
+    if(f.t==='num'&&val(f.k))lines.push(`${f.l}：${val(f.k)}${f.u||''}`);
+    if(f.t==='one'&&val(f.k))lines.push(`${f.l||''}：${val(f.k)}`);
+    if(f.t==='many'&&(val(f.k)||[]).length)lines.push(`${f.l}：${val(f.k).join('、')}`);
+    if(['chk','chkd','chkm'].includes(f.t)&&val(f.k))lines.push(`☑ ${f.l}${val(f.k+'D')?'（'+val(f.k+'D')+'）':''}${val(f.k+'M')?'：'+val(f.k+'M'):''}`);
+    if(f.t==='pair'&&(val(f.a.k)||val(f.b.k)))lines.push(`${f.l}：${val(f.a.k)||''} ／ ${val(f.b.k)||''}`);
+    if(f.t==='calc')lines.push(`${f.l}：${f.fn(v).replace(/<[^>]+>/g,'')}`);
+    if(f.t==='grid'){const d=v.days||{};DAYS.forEach((dn,r)=>{const x=SLOTS.map((sl,c)=>sl+(d[r+'_'+c]||'－')).join(' ');lines.push(`${dn}：${x}`)})}
+    if(f.t==='rows')(v[f.k]||[]).forEach(r=>{if(r.t||r.c)lines.push(`${r.t||'--:--'} ${r.c}`)});
+  });if(lines.length)out.push('\n【'+s.h+'】\n'+lines.join('\n'))});
+  return out.join('\n');
+}
+function showCopy(text){
+  const box=document.getElementById('dlg');
+  box.innerHTML=`<div class="dlg" role="dialog" aria-label="文章のコピー"><div><p style="margin:0 0 8px;font-weight:700">コピーする内容</p><textarea id="cpt" readonly>${esc(text)}</textarea><div class="bar" style="margin-top:10px"><button type="button" class="btn" id="cpb">コピー</button><button type="button" class="btn ghost" id="cpc">閉じる</button></div></div></div>`;
+  document.getElementById('cpb').onclick=()=>{navigator.clipboard?.writeText(text).then(()=>{document.getElementById('cpb').textContent='コピーしました'}).catch(()=>{const t=document.getElementById('cpt');t.select();document.getElementById('cpb').textContent='選択しました。長押しでコピー'})};
+  document.getElementById('cpc').onclick=()=>{box.innerHTML=''};
+}
+
+/* ---------- events ---------- */
+const refreshCalc=()=>{const v=cur();if(!v)return;const sch=S.tab==='A'?A:S.edit?.type==='C'?C:D;sch.forEach(s=>s.f.forEach(f=>{if(f.t==='calc'){const el=document.querySelector(`[data-calc="${f.k}"]`);if(el)el.innerHTML=f.fn(v)}}))};
+const save=()=>{if(S.tab==='A')persist('cond');else if(S.edit)persist(S.edit.type,S.edit.id)};
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.dataset.k){const v=cur();if(!v)return;v[el.dataset.k]=el.value;refreshCalc();save()}
+  else if(el.dataset.r){const v=cur();const [k,i,c]=el.dataset.r.split('.');if(!v[k])v[k]=k==='flow'?C[1].f[0].d.map(x=>({t:'',c:x})):[{},{},{}];v[k][i]=Object.assign({},v[k][i],{[c]:el.value});save()}
+  else if(el.dataset.nb){S.nb[el.dataset.nb]=el.value}
+  else if(el.dataset.bm){data.bmeta[el.dataset.bm]=el.value;persist('bmeta')}
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const v=cur(),d=b.dataset;
+  if(d.tab){S.tab=d.tab;S.edit=null;render();scrollTo(0,0);return}
+  if(d.k!==undefined&&d.o!==undefined&&v){ if(d.m){const a=new Set(v[d.k]||[]);a.has(d.o)?a.delete(d.o):a.add(d.o);v[d.k]=[...a];b.setAttribute('aria-pressed',a.has(d.o))}else{v[d.k]=v[d.k]===d.o?'':d.o;b.parentNode.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.o===v[d.k]))}refreshCalc();save();return}
+  if(d.c&&v){v[d.c]=!v[d.c];b.setAttribute('aria-pressed',v[d.c]);if(b.closest('.ckw')&&/^ng/.test(d.c))render();save();return}
+  if(d.g&&v){const seq=['','○','△','×'],o=v.days||(v.days={}),n=seq[(seq.indexOf(o[d.g]||'')+1)%4];o[d.g]=n;b.textContent=n;b.className='cell '+({'○':'o','△':'t','×':'x'}[n]||'');save();return}
+  if(d.addrow!==undefined&&v){v.flow=(v.flow||C[1].f[0].d.map(x=>({t:'',c:x}))).concat([{t:'',c:''}]);render();save();return}
+  if(d.addrefl!==undefined&&v){v.refl=(v.refl||[{},{},{}]).concat([{}]);render();save();return}
+  if(d.rf!==undefined&&v){v.refl=v.refl||[{},{},{}];const r=v.refl[d.rf]=Object.assign({},v.refl[d.rf]);r[d.rk]=r[d.rk]===d.o?'':d.o;b.parentNode.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.o===r[d.rk]));save();return}
+  if(d.copyb!==undefined&&v){let n=0;(v.refl||[]).forEach(r=>{if(r.item&&r.res){const id=Date.now().toString(36)+n++;data.checks[id]={date:v.shot||today(),case:v.name||'',item:r.item,res:r.res,memo:r.why||''};persist('checks',id)}});v.copied=n?today()+'・'+n+'件':v.copied;render();save();st(n?n+'件を書き写しました':'項目と結果を選んでください');return}
+  if(d.new!==undefined){const id=Date.now().toString(36);data[S.tab][id]=S.tab==='C'?{_c:today()}:{_c:today(),filled:today()};S.edit={type:S.tab,id};persist(S.tab,id);render();scrollTo(0,0);return}
+  if(d.open){S.edit={type:S.tab,id:d.open};render();scrollTo(0,0);return}
+  if(d.back!==undefined){S.edit=null;render();return}
+  if(d.del!==undefined){if(b.dataset.sure){remove(S.edit.type,S.edit.id);S.edit=null;render()}else{b.dataset.sure=1;b.textContent='もう一度押すと削除'}return}
+  if(d.copy!==undefined){const t=S.tab==='A'?toText(A,data.cond,'■ 活動条件シート'):toText(S.edit.type==='C'?C:D,v,S.edit.type==='C'?'■ 指示書':'■ 現場ノート');showCopy(t);return}
+  if(d.s){const o=data.start;o[d.s]=!o[d.s];b.setAttribute('aria-pressed',o[d.s]);persist('start');const n=document.getElementById('sdone');if(n)n.textContent=doneCount();return}
+  if(d.backup!==undefined){showCopy(JSON.stringify({v:1,data}));return}
+  if(d.restore!==undefined){document.getElementById('rs').innerHTML='<textarea id="rst" placeholder="ここにバックアップを貼り付け" aria-label="バックアップ"></textarea><div class="bar" style="margin-top:8px"><button type="button" class="btn" data-doRestore>この内容で戻す</button></div>';return}
+  if(d.dorestore!==undefined){try{const o=JSON.parse(document.getElementById('rst').value);if(!o.data)throw 0;Object.keys(data).forEach(k=>{data[k]=o.data[k]||{};loc.set(k,data[k])});st('戻しました');render()}catch(e){st('貼り付けた内容を読み取れませんでした')}return}
+  if(d.goto){S.tab=d.goto;S.edit=null;render();scrollTo(0,0);return}
+  if(d.step){data.bmeta.step=data.bmeta.step===d.step?'':d.step;persist('bmeta');render();return}
+  if(d.nbo){S.nb[d.nbo]=S.nb[d.nbo]===d.o?'':d.o;b.parentNode.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.o===S.nb[d.nbo]));return}
+  if(d.addrec!==undefined){const n=S.nb;if(!n.item||!n.res){st('項目と結果を選んでください');return}const id=Date.now().toString(36);data.checks[id]={date:n.date||today(),case:n.case||'',item:n.item,res:n.res,memo:n.memo||''};persist('checks',id);S.nb={date:n.date,case:n.case};render();return}
+  if(d.delrec){if(b.dataset.sure){remove('checks',d.delrec);render()}else{b.dataset.sure=1;b.textContent='もう一度'}return}
+});
+
+/* ---------- boot ---------- */
+let focusPending=false;
+const safeRender=()=>{const a=document.activeElement;if(a&&a.matches('input,textarea')&&document.getElementById('app').contains(a)){focusPending=true;return}render()};
+document.addEventListener('focusout',()=>{if(focusPending){focusPending=false;setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches('input,textarea')))render()},50)}});
+function useLocal(){['start','cond','bmeta','checks','C','D'].forEach(k=>{const v=loc.get(k);if(v)data[k]=v});ready=true;st('このスマホに自動保存されます');render()}
+function start(h){
+  if(h&&h.tab){S.tab=h.tab;S.edit=h.edit||null}
+  render();
+  useLocal();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
