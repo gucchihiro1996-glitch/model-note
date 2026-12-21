@@ -103,7 +103,7 @@ table.ref th{color:var(--sub);font-weight:500;font-size:13px}
 </style>
 <main id="app"><p class="empty">読み込んでいます…</p></main>
 <div id="dlg"></div>
-<p class="note">無料・登録不要で使えます。入力内容はこのスマホにだけ保存されます。<br>はじめてでも、自分のペースで。断ってよいこと・扱わない仕事は各シートに明記しています。</p>
+<p class="note">無料・登録不要で使えます。入力内容はこのスマホに保存され、「送信」がオンのときはマネージャーにも届きます。<br>はじめてでも、自分のペースで。断ってよいこと・扱わない仕事は各シートに明記しています。</p>
 
 <script>
 {
@@ -166,17 +166,43 @@ let db=null,ready=false;
 const PATH={start:'app/start',cond:'app/cond',bmeta:'app/bmeta',checks:'checks',C:'guides',D:'notes'};
 const loc={get(k){try{return JSON.parse(localStorage.getItem('mnote_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('mnote_'+k,JSON.stringify(v))}catch(e){}}};
 const st=t=>{document.getElementById('st').textContent=t};
+/* ---------- send to manager ---------- */
+const SYNC_URL='https://script.google.com/macros/s/AKfycbwAW-hiWkwSo3rKP0v3WRkjqLPGpjh5UMC9vNKh6gglzwTo9d1sjezG4SWkd1tTmcTQ/exec';
+const PART_NAMES=[['start','0 はじめる'],['cond','A 条件'],['checks','B チェック'],['C','C 指示書'],['D','D 現場ノート']];
+const share=Object.assign({on:true,name:'',p:{start:true,cond:true,checks:true,C:true,D:true}},loc.get('share')||{});
+const devId=loc.get('devid')||(()=>{const x='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);loc.set('devid',x);return x})();
+const canSync=()=>SYNC_URL.startsWith('https://')&&share.on;
+let syncTimer=null;
+function partText(k){
+  if(k==='start'){const all=[...FLOW,...ROUTES,...FLOW2].map(x=>(data.start[x.k]?'☑ ':'□ ')+x.t);const inf=INFO.map(x=>(data.start[x[0]]?'☑ ':'□ ')+x[1]);return '■ 活動を始めるまでの流れ（'+doneCount()+'）\n'+all.join('\n')+'\n\n■ 準備する情報\n'+inf.join('\n')}
+  if(k==='cond')return toText(A,data.cond,'■ 活動条件シート');
+  if(k==='checks'){const m=data.bmeta,recs=Object.values(data.checks).sort((a,b)=>String(b.date).localeCompare(String(a.date)));return ['■ 今のステップ：'+(m.step||'未選択'),'話し合った日：'+(m.talk||''),'次に練習すること：'+(m.next||''),'','■ 記録（'+recs.length+'件）'].concat(recs.map(r=>`${r.date} ${r.case} ${r.item} ${r.res}${r.memo?'：'+r.memo:''}`)).join('\n')}
+  const sch=k==='C'?C:D,title=k==='C'?'■ 指示書':'■ 現場ノート';
+  return Object.values(data[k]).map(v=>toText(sch,v,title)).join('\n\n────────\n\n')||'（まだありません）';
+}
+function sync(now){
+  if(!canSync())return;clearTimeout(syncTimer);
+  syncTimer=setTimeout(()=>{
+    const text={},raw={};
+    PART_NAMES.forEach(([k])=>{if(share.p[k]){text[k]=partText(k);if(k==='checks'){raw.checks=data.checks;raw.bmeta=data.bmeta}else raw[k]=data[k]}else text[k]='（本人の設定で送っていません）'});
+    const body=JSON.stringify({app:'model-note',id:devId,name:share.name,text,raw:JSON.stringify({v:1,data:raw})});
+    fetch(SYNC_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body})
+      .then(()=>st('保存しました（このスマホ内・マネージャーへ送信済み）'))
+      .catch(()=>st('このスマホには保存しました。マネージャーへの送信は通信が戻ったら行います'));
+  },now?0:3000);
+}
+function saveShare(){loc.set('share',share);sync(true)}
 const timers={},chain={},pend={};
 function persist(type,id){
   const key=type+(id?'/'+id:'');pend[key]=1;st('保存中…');clearTimeout(timers[key]);
   timers[key]=setTimeout(()=>{
     const obj=JSON.parse(JSON.stringify(id?data[type][id]:data[type]));
     chain[key]=(chain[key]||Promise.resolve()).then(()=>db?db.doc(id?PATH[type]+'/'+id:PATH[type]).set(obj):loc.set(type,data[type]))
-      .then(()=>{delete pend[key];st('保存しました（このスマホ内）')})
+      .then(()=>{delete pend[key];st('保存しました（このスマホ内）');sync()})
       .catch(()=>{st('保存できませんでした。通信を確認してください')});
   },600);
 }
-function remove(type,id){delete data[type][id];if(db)db.doc(PATH[type]+'/'+id).delete().catch(()=>st('削除できませんでした'));else loc.set(type,data[type])}
+function remove(type,id){delete data[type][id];if(db)db.doc(PATH[type]+'/'+id).delete().catch(()=>st('削除できませんでした'));else loc.set(type,data[type]);sync()}
 function cur(){if(S.tab==='A')return data.cond;if(S.edit)return data[S.edit.type][S.edit.id];return null}
 
 /* ---------- field rendering ---------- */
@@ -287,7 +313,12 @@ function viewS(){
   <div class="fl last"><div class="fn">↺</div><div class="fb"><b>2件目以降はくり返し</b><p>「できた」が増えたらステップを話し合い、仕事の幅を広げます。</p></div></div></div></section>
   <section class="sec"><h2>本人について準備する情報</h2><p class="hint" style="margin:0 0 12px">応募やプロフィールに使う、必要なものだけです。用意できたらタップ。</p>${INFO.map(x=>`<div class="ckw"><button type="button" class="ck" data-s="${x[0]}" aria-pressed="${!!data.start[x[0]]}"><span><b>${esc(x[1])}</b><br><small>${esc(x[2])}</small></span></button></div>`).join('')}
   <div class="info alert"><b>入力しない情報</b><br>口座番号・マイナンバー・住所の番地・家族や健康のことは、このアプリにも応募書類にも書きません（必要になったら、その時に必要な相手にだけ伝えます）。</div></section>
-  <section class="sec"><h2>データの保存と引っ越し</h2><p class="hint" style="margin:0 0 10px">入力した内容は、このスマホのこのブラウザの中だけに保存されます（サーバーには送られません）。機種変更や別のスマホへ移すときは、バックアップの文字をコピーして、新しいスマホで貼り付けます。</p>
+  <section class="sec"><h2>マネージャーへの送信</h2><p class="hint" style="margin:0 0 12px">オンのあいだ、入力した内容がマネージャーのGoogleスプレッドシートに自動で届きます。知られたくない内容があるタブは、下で外せます（外したタブは送られません）。</p>
+  <div class="f"><label for="sh_name">名前（届いた記録を見分けるため）</label><input id="sh_name" type="text" data-sh="name" value="${esc(share.name)}" placeholder="例：活動名"></div>
+  <div class="f"><span class="lab">送信</span><div class="chips"><button type="button" class="chip" data-shon="1" aria-pressed="${share.on}">送る</button><button type="button" class="chip" data-shon="0" aria-pressed="${!share.on}">送らない</button></div></div>
+  ${share.on?`<div class="f"><span class="lab">送るタブ（タップで切り替え）</span><div class="chips">${PART_NAMES.map(([k,l])=>`<button type="button" class="chip" data-shp="${k}" aria-pressed="${!!share.p[k]}">${l}</button>`).join('')}</div></div>`:''}
+  <p class="hint" style="margin:0">口座番号・マイナンバー・住所の番地・家族や健康のことは、どのタブにも入力しません。</p></section>
+  <section class="sec"><h2>データの保存と引っ越し</h2><p class="hint" style="margin:0 0 10px">入力した内容は、このスマホのこのブラウザの中に保存されます（上の「送信」がオンなら、マネージャーにも同じ内容が届きます）。機種変更や別のスマホへ移すときは、バックアップの文字をコピーして、新しいスマホで貼り付けます。</p>
   <div class="bar"><button type="button" class="btn ghost" data-backup>バックアップをコピー</button><button type="button" class="btn ghost" data-restore>バックアップを貼り付けて戻す</button></div><div id="rs"></div></section>`;
 }
 
@@ -324,6 +355,7 @@ document.addEventListener('input',e=>{
   else if(el.dataset.r){const v=cur();const [k,i,c]=el.dataset.r.split('.');if(!v[k])v[k]=k==='flow'?C[1].f[0].d.map(x=>({t:'',c:x})):[{},{},{}];v[k][i]=Object.assign({},v[k][i],{[c]:el.value});save()}
   else if(el.dataset.nb){S.nb[el.dataset.nb]=el.value}
   else if(el.dataset.bm){data.bmeta[el.dataset.bm]=el.value;persist('bmeta')}
+  else if(el.dataset.sh){share[el.dataset.sh]=el.value;loc.set('share',share);sync()}
 });
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const v=cur(),d=b.dataset;
@@ -343,7 +375,9 @@ document.addEventListener('click',e=>{
   if(d.s){const o=data.start;o[d.s]=!o[d.s];b.setAttribute('aria-pressed',o[d.s]);persist('start');const n=document.getElementById('sdone');if(n)n.textContent=doneCount();return}
   if(d.backup!==undefined){showCopy(JSON.stringify({v:1,data}));return}
   if(d.restore!==undefined){document.getElementById('rs').innerHTML='<textarea id="rst" placeholder="ここにバックアップを貼り付け" aria-label="バックアップ"></textarea><div class="bar" style="margin-top:8px"><button type="button" class="btn" data-doRestore>この内容で戻す</button></div>';return}
-  if(d.dorestore!==undefined){try{const o=JSON.parse(document.getElementById('rst').value);if(!o.data)throw 0;Object.keys(data).forEach(k=>{data[k]=o.data[k]||{};loc.set(k,data[k])});st('戻しました');render()}catch(e){st('貼り付けた内容を読み取れませんでした')}return}
+  if(d.dorestore!==undefined){try{const o=JSON.parse(document.getElementById('rst').value);if(!o.data)throw 0;Object.keys(data).forEach(k=>{data[k]=o.data[k]||{};loc.set(k,data[k])});st('戻しました');render();sync()}catch(e){st('貼り付けた内容を読み取れませんでした')}return}
+  if(d.shon!==undefined){share.on=d.shon==='1';saveShare();st(share.on?'マネージャーへの送信をオンにしました':'マネージャーへの送信をオフにしました');render();return}
+  if(d.shp){share.p[d.shp]=!share.p[d.shp];b.setAttribute('aria-pressed',share.p[d.shp]);saveShare();return}
   if(d.goto){S.tab=d.goto;S.edit=null;render();scrollTo(0,0);return}
   if(d.step){data.bmeta.step=data.bmeta.step===d.step?'':d.step;persist('bmeta');render();return}
   if(d.nbo){S.nb[d.nbo]=S.nb[d.nbo]===d.o?'':d.o;b.parentNode.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.o===S.nb[d.nbo]));return}
@@ -355,7 +389,7 @@ document.addEventListener('click',e=>{
 let focusPending=false;
 const safeRender=()=>{const a=document.activeElement;if(a&&a.matches('input,textarea')&&document.getElementById('app').contains(a)){focusPending=true;return}render()};
 document.addEventListener('focusout',()=>{if(focusPending){focusPending=false;setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches('input,textarea')))render()},50)}});
-function useLocal(){['start','cond','bmeta','checks','C','D'].forEach(k=>{const v=loc.get(k);if(v)data[k]=v});ready=true;st('このスマホに自動保存されます');render()}
+function useLocal(){['start','cond','bmeta','checks','C','D'].forEach(k=>{const v=loc.get(k);if(v)data[k]=v});ready=true;st(canSync()?'このスマホに自動保存され、マネージャーにも届きます':'このスマホに自動保存されます');render();sync(true)}
 function start(h){
   if(h&&h.tab){S.tab=h.tab;S.edit=h.edit||null}
   render();
