@@ -25,7 +25,7 @@ header h1{margin:2px 0 4px;font-size:32px;line-height:1.1;font-weight:700}
 header p{margin:0;color:var(--sub);font-size:14px}
 #st{display:inline-block;margin-top:8px;font-size:13px;padding:3px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--sub)}
 nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
-nav .in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:8px 10px}
+nav .in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:8px 8px}
 nav button{border:1px solid var(--line);background:var(--card);border-radius:14px;min-height:52px;padding:4px 1px;cursor:pointer;line-height:1.2;font-size:12px}
 nav button b{display:block;font-size:16px;color:var(--rose)}
 nav button[aria-current=page]{background:var(--rose);border-color:var(--rose);color:var(--on)}
@@ -99,6 +99,18 @@ table.ref th{color:var(--sub);font-weight:500;font-size:13px}
 .fb small{color:var(--sub);font-size:13px}
 .routes{display:grid;gap:8px;margin-top:8px}
 @media(min-width:560px){.routes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.qhero{text-align:center;padding:26px 18px 14px}.qhero p{margin:0 0 12px}.qhero .bar{justify-content:center}
+.qen{font-size:12px;letter-spacing:.3em;color:var(--gold)}
+.qprog{height:8px;border-radius:99px;background:var(--blush);overflow:hidden;margin:4px 0 6px}.qprog span{display:block;height:100%;background:var(--rose);transition:width .3s}
+.qnum{margin:0 0 8px;font-size:13px;color:var(--sub);text-align:center}
+.qq{font-size:20px!important;line-height:1.5;color:var(--ink)!important;text-align:center;margin:6px 0 16px!important}
+.qopts{display:grid;gap:10px;margin:0 0 10px}
+.qopt{display:block;width:100%;text-align:center;border:1.5px solid var(--line);background:var(--bg);border-radius:16px;min-height:60px;padding:12px 14px;cursor:pointer;font-size:17px;transition:transform .1s}
+.qopt b{display:block;font-weight:700}.qopt small{display:block;font-size:13px;color:var(--sub);margin-top:2px}
+.qopt:active{transform:scale(.98)}.qopt[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:var(--on)}.qopt[aria-pressed=true] small{color:var(--on)}
+.qopt:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.qres{text-align:center;padding:22px 16px 10px}.qres .chips{justify-content:center}.qres .lab{margin-top:14px}
+.qtype{font-size:24px!important;line-height:1.4}.qsub{margin:0 0 10px;color:var(--rose);font-weight:700}
 .note{font-size:12px;color:var(--sub);text-align:center;margin:20px 0 0}
 </style>
 <main id="app"><p class="empty">読み込んでいます…</p></main>
@@ -160,20 +172,21 @@ const D=[
 const REF=[['「目線ください」','カメラを見てほしい','レンズの中心を見る。顔の向きは変えない'],['「あご引いて」','あごが上がっている','あごを少し首の方へ引く。上目づかいにならない程度で止める'],['「目線外して」','カメラを見ないでほしい','指定がなければ、斜め下か遠くの1点を見る'],['「動きください」','続けてポーズを変えてほしい','シャッターの音に合わせて、手・顔の角度・体重をかける足を少しずつ変える'],['「キープ」','そのまま止まってほしい','表情も姿勢も変えずに止まる'],['「瞬き我慢してください」','目元を撮っている','合図の前に1回瞬きをしてから、視線を保つ'],['「右」「左」','向き・動く方向','カメラから見た方向か自分から見た方向か、分からなければ聞く']];
 
 /* ---------- state & storage ---------- */
-const S={tab:'S',edit:null};
-const data={start:{},cond:{},bmeta:{},checks:{},C:{},D:{}};
+const S={tab:'Q',edit:null};
+const data={diag:{a:{},b:{},ph:'start',i:0},start:{},cond:{},bmeta:{},checks:{},C:{},D:{}};
 let db=null,ready=false;
-const PATH={start:'app/start',cond:'app/cond',bmeta:'app/bmeta',checks:'checks',C:'guides',D:'notes'};
+const PATH={diag:'app/diag',start:'app/start',cond:'app/cond',bmeta:'app/bmeta',checks:'checks',C:'guides',D:'notes'};
 const loc={get(k){try{return JSON.parse(localStorage.getItem('mnote_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('mnote_'+k,JSON.stringify(v))}catch(e){}}};
 const st=t=>{document.getElementById('st').textContent=t};
 /* ---------- send to manager ---------- */
 const SYNC_URL='https://script.google.com/macros/s/AKfycbwAW-hiWkwSo3rKP0v3WRkjqLPGpjh5UMC9vNKh6gglzwTo9d1sjezG4SWkd1tTmcTQ/exec';
-const PART_NAMES=[['start','0 はじめる'],['cond','A 条件'],['checks','B チェック'],['C','C 指示書'],['D','D 現場ノート']];
-const share=Object.assign({on:true,name:'',p:{start:true,cond:true,checks:true,C:true,D:true}},loc.get('share')||{});
+const PART_NAMES=[['diag','タイプ診断'],['start','0 はじめる'],['cond','A 条件'],['checks','B チェック'],['C','C 指示書'],['D','D 現場ノート']];
+const share=Object.assign({on:true,name:'',p:{diag:true,start:true,cond:true,checks:true,C:true,D:true}},loc.get('share')||{});
 const devId=loc.get('devid')||(()=>{const x='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);loc.set('devid',x);return x})();
 const canSync=()=>SYNC_URL.startsWith('https://')&&share.on;
 let syncTimer=null;
 function partText(k){
+  if(k==='diag')return diagText();
   if(k==='start'){const all=[...FLOW,...ROUTES,...FLOW2].map(x=>(data.start[x.k]?'☑ ':'□ ')+x.t);const inf=INFO.map(x=>(data.start[x[0]]?'☑ ':'□ ')+x[1]);return '■ 活動を始めるまでの流れ（'+doneCount()+'）\n'+all.join('\n')+'\n\n■ 準備する情報\n'+inf.join('\n')}
   if(k==='cond')return toText(A,data.cond,'■ 活動条件シート');
   if(k==='checks'){const m=data.bmeta,recs=Object.values(data.checks).sort((a,b)=>String(b.date).localeCompare(String(a.date)));return ['■ 今のステップ：'+(m.step||'未選択'),'話し合った日：'+(m.talk||''),'次に練習すること：'+(m.next||''),'','■ 記録（'+recs.length+'件）'].concat(recs.map(r=>`${r.date} ${r.case} ${r.item} ${r.res}${r.memo?'：'+r.memo:''}`)).join('\n')}
@@ -234,12 +247,13 @@ function field(f,v){
 const sections=(sch,v)=>sch.map(s=>`<section class="sec"><h2>${esc(s.h)}</h2>${s.f.map(f=>field(f,v)).join('')}</section>`).join('');
 
 /* ---------- views ---------- */
-const TABS=[['S','はじめる'],['A','条件'],['B','チェック'],['C','指示書'],['D','現場ノート']];
+const TABS=[['Q','診断'],['S','はじめる'],['A','条件'],['B','チェック'],['C','指示書'],['D','現場ノート']];
 function render(){
-  document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button type="button" data-tab="${k}" aria-current="${S.tab===k?'page':'false'}"><b>${k==='S'?'0':k}</b>${l}</button>`).join('');
+  document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button type="button" data-tab="${k}" aria-current="${S.tab===k?'page':'false'}"><b>${k==='S'?'0':k==='Q'?'◎':k}</b>${l}</button>`).join('');
   const app=document.getElementById('app');
   if(!ready){app.innerHTML='<p class="empty">読み込んでいます…</p>';return}
-  if(S.tab==='S')app.innerHTML=viewS();
+  if(S.tab==='Q')app.innerHTML=viewQ();
+  else if(S.tab==='S')app.innerHTML=viewS();
   else if(S.tab==='A')app.innerHTML=`<div class="bar"><button type="button" class="btn ghost" data-copy>文章をコピー（LINEなどに貼る）</button></div>`+sections(A,data.cond);
   else if(S.tab==='B')app.innerHTML=viewB();
   else app.innerHTML=S.edit?viewEdit():viewList();
@@ -274,6 +288,85 @@ function viewB(){
   <section class="sec"><h2>これまでの記録（${recs.length}件）</h2>${recs.length?recs.map(([id,r])=>`<div class="rec"><div>${esc(r.date)}　${esc(r.case)}<span class="tag">${esc(r.item)} ${esc(r.res)}</span>${r.memo?`<br><small>${esc(r.memo)}</small>`:''}</div><button type="button" class="btn del" style="min-height:44px;padding:6px 12px" data-delrec="${id}">削除</button></div>`).join(''):'<p class="empty">まだありません</p>'}</section>`;
 }
 
+
+/* ---------- タイプ診断 ---------- */
+const QA=[
+{k:'w',q:'どの雰囲気の写真に、いちばん惹かれますか？',o:[['G','華やか','ドレス・パーティー・特別な日'],['N','ナチュラル','自然光・日常・カフェ'],['M','クール','モード・かっこいい・大人っぽい'],['F','あたたか','家族・笑顔・やさしい']]},
+{k:'p',q:'人によく褒められる所、自信がある所は？',o:[['eye','目元','目・まつ毛・眉'],['hair','髪','髪質・ヘアアレンジ'],['hand','手・指先','手・ネイル'],['smile','笑顔・雰囲気','全体の印象']]},
+{k:'face',q:'顔の出し方は、どこまでなら気持ちよくできそう？',o:[['4','顔も名前も出してOK',''],['3','顔はOK・名前は出さない',''],['2','横顔や一部ならOK',''],['1','顔は出さない','目元・手・髪などパーツだけ']]},
+{k:'cam',q:'カメラを向けられると？',o:[['4','わくわくする',''],['3','少し緊張するけど楽しめそう',''],['2','緊張する。少しずつ慣れたい',''],['1','正直こわい','']]},
+{k:'stage',q:'見ている人がいる撮影（店頭・イベント・ショー）は？',o:[['3','楽しそう',''],['2','少人数なら',''],['1','撮影スタジオだけがいい','']]},
+{k:'video',q:'動画の出演は？',o:[['3','OK',''],['2','短い・話さないものなら',''],['1','写真だけがいい','']]},
+{k:'pace',q:'どのくらいのペースで活動したい？',o:[['1','月1〜2回',''],['2','月3〜4回',''],['3','週1〜2回',''],['4','週3回以上','']]},
+{k:'time',q:'いちばん動きやすい時間は？',o:[['wd','平日の昼',''],['ev','平日の夕方以降',''],['we','土日',''],['any','日によるので相談','']]},
+{k:'area',q:'行ける範囲は？',o:[['1','家の近くだけ',''],['2','熊本市内まで',''],['3','熊本県内ならどこでも',''],['4','福岡もOK','']]},
+{k:'kids',q:'子どもと一緒の撮影は？',o:[['3','やってみたい',''],['2','内容によって',''],['1','子どもは出さない','']]},
+{k:'goal',q:'いちばん近い気持ちは？',o:[['try','新しいことに挑戦したい',''],['pin','少しお小遣いになれば',''],['inc','しっかり収入にしたい',''],['job','いずれ仕事の柱にしたい','']]},
+{k:'look',q:'髪色・髪型・まつ毛などを撮影に合わせて変えるお願いは？',o:[['3','OK',''],['2','内容と相談',''],['1','今のままがいい','']]}];
+const GENRES=[
+{n:'ブライダル（フェア・パンフレット・フォト見本）',w:{G:4,N:1},p:{smile:1,eye:1},face:3},
+{n:'ヘアカタログ・サロンのスタイル写真',w:{N:1,M:1},p:{hair:4},face:2},
+{n:'まつ毛・眉のメニュー写真',p:{eye:4},face:1},
+{n:'目元・パーツモデル',p:{eye:3,hand:2},face:1,low:1},
+{n:'ネイル・手元',p:{hand:4},face:1},
+{n:'ママ・親子（写真館・地元企業）',w:{F:4},p:{smile:1},face:3,kids:2},
+{n:'和装・着物',w:{G:2,M:1},face:3},
+{n:'アパレル・ECの着用写真',w:{N:2,M:2},face:2},
+{n:'美容・コスメ',w:{M:2,N:1},p:{eye:1,smile:1},face:2},
+{n:'地元企業の広告・求人写真',w:{N:1,F:2},p:{smile:2},face:3},
+{n:'CM・エキストラ',w:{F:1,N:1},face:3,video:2},
+{n:'店頭・イベントのモデル',w:{G:1,M:1},face:3,stage:2}];
+const QB=[
+{k:'g',m:1,q:'やってみたいジャンルは？（いくつでも）',o:GENRES.map(g=>g.n)},
+{k:'cloth',m:1,q:'着たくない服は？（いくつでも）',note:'水着・下着・露出の多い撮影は、最初から扱いません。',o:['ノースリーブ','肩・背中が出る服','ミニ丈','体のラインが出る服','特になし']},
+{k:'make',m:1,q:'好きなメイクの雰囲気は？（いくつでも）',o:['ナチュラル','華やか','韓国風','和風・クラシック','こだわりなし']},
+{k:'hard',m:1,q:'苦手な状況は？（いくつでも）',note:'知らない人と2人きりの撮影は扱いません（マネージャーが毎回同行します）。',o:['早朝','夜遅く','屋外の暑さ・寒さ','大人数の現場','初めての場所','特になし']},
+{k:'len',q:'1回の撮影の長さは？',o:['2時間まで','半日まで','1日でもOK']},
+{k:'contact',q:'撮影先との連絡は？',o:['マネージャー経由だけ','自分でもやり取りOK']},
+{k:'sns',q:'Instagramでの活動は？',o:['自分の写真を載せてOK','載せるのは撮影の写真だけ','SNSには出したくない']}];
+const TYPES={G:['ブライダル・華やか型','特別な日の写真が似合うタイプ。ドレスや和装、フェアの見本写真が得意分野です。'],N:['ナチュラル・ライフスタイル型','日常の自然な表情が魅力のタイプ。サロン写真やアパレル、地元企業の写真に向いています。'],M:['モード・ビューティー型','きりっとした大人っぽさが魅力のタイプ。美容・コスメやヘア、着物の写真に向いています。'],F:['ファミリー・ぬくもり型','やさしい笑顔と安心感が魅力のタイプ。ママ・親子や地元企業の写真に向いています。']};
+const PART={eye:'目元',hair:'ヘア',hand:'手元',smile:'笑顔'};
+const FACE={4:'顔出しOK',3:'顔出しOK・名前なし',2:'一部だけ顔出し',1:'パーツ専門'};
+const PACE={1:'ゆったり型',2:'コツコツ型',3:'しっかり型',4:'本格型'};
+const dg=()=>data.diag||(data.diag={a:{},b:{},ph:'start',i:0});
+const optLabel=(qs,k,v)=>{const q=qs.find(x=>x.k===k);const o=q&&q.o.find(o=>(Array.isArray(o)?o[0]:o)===v);return o?(Array.isArray(o)?o[1]:o):''};
+function diagResult(){
+  const a=dg().a,face=+a.face||1;
+  const sc=GENRES.map(g=>{let s=(g.w?.[a.w]||0)+(g.p?.[a.p]||0);
+    if(face<g.face)return null; if(g.kids&&(+a.kids||1)<g.kids)return null; if(g.video&&(+a.video||1)<g.video)return null; if(g.stage&&(+a.stage||1)<g.stage)return null;
+    if(g.low&&face<=2)s+=2; return {n:g.n,s}}).filter(x=>x&&x.s>0).sort((x,y)=>y.s-x.s).slice(0,4).map(x=>x.n);
+  const t=TYPES[a.w]||['（未回答）',''];
+  const label=`${t[0]} × ${PART[a.p]||'—'}`;
+  const sub=`${PACE[a.pace]||'—'}／${FACE[face]}`;
+  const talk=[];
+  if((+a.cam||4)<=2)talk.push('カメラへの緊張：どんな場面が不安か、慣れるために何があると安心か');
+  if(face<=2)talk.push('顔を出したくない理由と、安心できる条件');
+  if(a.kids==='2')talk.push('子どもを出してよい条件（顔・場所・使われ方）');
+  if(a.goal==='inc'||a.goal==='job')talk.push('収入の目標と、扶養・税金の範囲');
+  if(a.look==='2')talk.push('見た目を変えてよい範囲');
+  talk.push('やってみたい理由と、絶対にやりたくないこと');
+  return {label,sub,desc:t[1],rec:sc,talk};
+}
+function diagText(){
+  const d=dg(),a=d.a,b=d.b;if(!Object.keys(a).length)return '（まだ診断していません）';
+  const r=diagResult();const L=['■ タイプ：'+r.label,'　'+r.sub,'■ 向いていそうなジャンル：'+(r.rec.join('、')||'—'),'','■ 回答（大枠）'];
+  QA.forEach(q=>{if(a[q.k])L.push(`${q.q} → ${optLabel(QA,q.k,a[q.k])}`)});
+  if(Object.keys(b).length){L.push('','■ 回答（詳しく）');QB.forEach(q=>{const v=b[q.k];if(v&&(!Array.isArray(v)||v.length))L.push(`${q.q} → ${Array.isArray(v)?v.join('、'):v}`)})}
+  L.push('','■ 直接話したいこと（マネージャー用）');r.talk.forEach(t=>L.push('・'+t));
+  return L.join('\n');
+}
+function viewQ(){
+  const d=dg();
+  if(d.ph==='start')return `<section class="sec qhero"><div class="qen">MODEL TYPE CHECK</div><h2>モデルタイプ診断</h2><p>選ぶだけ、約2分（12問）。<br>あなたに合う撮影のジャンルと、無理のない活動の形が分かります。</p><p class="hint">正解はありません。直感で選んでください。迷ったら近いほうで大丈夫です。</p><div class="f" style="text-align:left"><label for="q_name">お名前（ニックネームでOK）</label><input id="q_name" type="text" data-sh="name" value="${esc(share.name)}" placeholder="例：さくら"></div><div class="bar"><button type="button" class="btn" data-qgo="begin">はじめる</button></div></section>`;
+  if(d.ph==='a'){const q=QA[d.i];return `<div class="qprog"><span style="width:${Math.round(d.i/QA.length*100)}%"></span></div><p class="qnum">Q${d.i+1} / ${QA.length}</p><section class="sec"><h2 class="qq">${esc(q.q)}</h2><div class="qopts">${q.o.map(o=>`<button type="button" class="qopt" data-qa="${q.k}|${o[0]}" aria-pressed="${d.a[q.k]===o[0]}"><b>${esc(o[1])}</b>${o[2]?`<small>${esc(o[2])}</small>`:''}</button>`).join('')}</div></section><div class="bar">${d.i>0?'<button type="button" class="btn ghost" data-qgo="back">← 戻る</button>':''}</div>`}
+  if(d.ph==='b'){const q=QB[d.i],v=d.b[q.k];return `<div class="qprog"><span style="width:${Math.round(d.i/QB.length*100)}%"></span></div><p class="qnum">詳しく ${d.i+1} / ${QB.length}（任意）</p><section class="sec"><h2 class="qq">${esc(q.q)}</h2>${q.note?`<div class="info">${esc(q.note)}</div>`:''}<div class="chips">${q.o.map(o=>`<button type="button" class="chip" data-qb="${q.k}|${esc(o)}" aria-pressed="${q.m?(v||[]).includes(o):v===o}">${esc(o)}</button>`).join('')}</div><p class="hint" style="margin-top:12px">分からなければ選ばずに「次へ」で大丈夫です。</p></section><div class="bar"><button type="button" class="btn ghost" data-qgo="bback">← 戻る</button><button type="button" class="btn" data-qgo="bnext">${d.i<QB.length-1?'次へ':'結果を見る'}</button></div>`}
+  const r=diagResult();
+  return `<section class="sec qres"><div class="qen">YOUR TYPE</div><h2 class="qtype">${esc(r.label)}</h2><p class="qsub">${esc(r.sub)}</p><p>${esc(r.desc)}</p>
+  <span class="lab">向いていそうなジャンル</span><div class="chips">${r.rec.map(n=>`<span class="chip" style="cursor:default">${esc(n)}</span>`).join('')||'<span class="hint">回答から絞り込めませんでした</span>'}</div>
+  <p class="hint" style="margin-top:12px">この結果はマネージャーと話すための目安です。細かい希望や気持ちは、直接話して決めます。</p></section>
+  ${d.ph==='mid'?`<section class="sec"><h2>もう少し詳しく選ぶ？（任意・7問）</h2><p class="hint" style="margin:0 0 12px">着たくない服や苦手な状況など、選べる範囲で。あとからでもできます。</p><div class="bar"><button type="button" class="btn" data-qgo="bstart">詳しく選ぶ</button><button type="button" class="btn ghost" data-qgo="end">ここで終わる</button></div></section>`:''}
+  <div class="bar"><button type="button" class="btn ghost" data-qgo="redo">答えを見直す</button>${d.ph==='r'?'<button type="button" class="btn ghost" data-qgo="bstart">詳しい質問をやり直す</button>':''}</div>`;
+}
 
 /* ---------- start (はじめる) ---------- */
 const INFO=[
@@ -376,6 +469,18 @@ document.addEventListener('click',e=>{
   if(d.backup!==undefined){showCopy(JSON.stringify({v:1,data}));return}
   if(d.restore!==undefined){document.getElementById('rs').innerHTML='<textarea id="rst" placeholder="ここにバックアップを貼り付け" aria-label="バックアップ"></textarea><div class="bar" style="margin-top:8px"><button type="button" class="btn" data-doRestore>この内容で戻す</button></div>';return}
   if(d.dorestore!==undefined){try{const o=JSON.parse(document.getElementById('rst').value);if(!o.data)throw 0;Object.keys(data).forEach(k=>{data[k]=o.data[k]||{};loc.set(k,data[k])});st('戻しました');render();sync()}catch(e){st('貼り付けた内容を読み取れませんでした')}return}
+  if(d.qgo){const g=dg(),a=d.qgo;
+    if(a==='begin'){g.ph='a';g.i=0}else if(a==='back'){g.i=Math.max(0,g.i-1)}
+    else if(a==='bstart'){g.ph='b';g.i=0}else if(a==='bback'){if(g.i>0)g.i--;else g.ph='mid'}
+    else if(a==='bnext'){if(g.i<QB.length-1)g.i++;else{g.ph='r';g.done=today()}}
+    else if(a==='end'){g.ph='r';g.done=today()}else if(a==='redo'){g.ph='a';g.i=0}
+    persist('diag');render();scrollTo(0,0);return}
+  if(d.qa){const g=dg(),[k,v]=d.qa.split('|');g.a[k]=v;b.parentNode.querySelectorAll('.qopt').forEach(x=>x.setAttribute('aria-pressed',x===b));persist('diag');
+    setTimeout(()=>{if(g.i<QA.length-1)g.i++;else g.ph=(g.ph==='a'&&Object.keys(g.b).length)?'r':'mid';render();scrollTo(0,0)},220);return}
+  if(d.qb){const g=dg(),i=d.qb.indexOf('|'),k=d.qb.slice(0,i),v=d.qb.slice(i+1),q=QB.find(x=>x.k===k);
+    if(q.m){const s=new Set(g.b[k]||[]);if(v==='特になし'||v==='こだわりなし'){s.clear();if(!(g.b[k]||[]).includes(v))s.add(v)}else{s.delete('特になし');s.delete('こだわりなし');s.has(v)?s.delete(v):s.add(v)}g.b[k]=[...s];b.parentNode.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',g.b[k].includes(x.dataset.qb.slice(i+1))))}
+    else{g.b[k]=g.b[k]===v?'':v;b.parentNode.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.qb.slice(i+1)===g.b[k]))}
+    persist('diag');return}
   if(d.shon!==undefined){share.on=d.shon==='1';saveShare();st(share.on?'マネージャーへの送信をオンにしました':'マネージャーへの送信をオフにしました');render();return}
   if(d.shp){share.p[d.shp]=!share.p[d.shp];b.setAttribute('aria-pressed',share.p[d.shp]);saveShare();return}
   if(d.goto){S.tab=d.goto;S.edit=null;render();scrollTo(0,0);return}
@@ -389,7 +494,7 @@ document.addEventListener('click',e=>{
 let focusPending=false;
 const safeRender=()=>{const a=document.activeElement;if(a&&a.matches('input,textarea')&&document.getElementById('app').contains(a)){focusPending=true;return}render()};
 document.addEventListener('focusout',()=>{if(focusPending){focusPending=false;setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches('input,textarea')))render()},50)}});
-function useLocal(){['start','cond','bmeta','checks','C','D'].forEach(k=>{const v=loc.get(k);if(v)data[k]=v});ready=true;st(canSync()?'このスマホに自動保存され、マネージャーにも届きます':'このスマホに自動保存されます');render();sync(true)}
+function useLocal(){['diag','start','cond','bmeta','checks','C','D'].forEach(k=>{const v=loc.get(k);if(v)data[k]=v});ready=true;st(canSync()?'このスマホに自動保存され、マネージャーにも届きます':'このスマホに自動保存されます');render();sync(true)}
 function start(h){
   if(h&&h.tab){S.tab=h.tab;S.edit=h.edit||null}
   render();
