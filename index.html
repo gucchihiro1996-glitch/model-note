@@ -196,7 +196,9 @@ function partText(k){
   return Object.values(data[k]).map(v=>toText(sch,v,title)).join('\n\n────────\n\n')||'（まだありません）';
 }
 function sync(now){
-  if(!canSync())return;clearTimeout(syncTimer);
+  if(!canSync())return;
+  const has=x=>x&&typeof x==='object'&&Object.values(x).some(v=>v!==''&&v!==false&&v!=null&&!(Array.isArray(v)&&!v.length)&&!(typeof v==='object'&&!Array.isArray(v)&&!has(v)));
+  if(!share.name&&!Object.keys(data.diag.a||{}).length&&!['start','cond','bmeta','checks','C','D'].some(k=>has(data[k])))return;clearTimeout(syncTimer);
   syncTimer=setTimeout(()=>{
     const text={},raw={};
     PART_NAMES.forEach(([k])=>{if(share.p[k]){text[k]=partText(k);if(k==='checks'){raw.checks=data.checks;raw.bmeta=data.bmeta}else raw[k]=data[k]}else text[k]='（本人の設定で送っていません）'});
