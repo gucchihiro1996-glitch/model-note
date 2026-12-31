@@ -269,7 +269,7 @@ function render(){
 function viewList(){
   const t=S.tab,map=data[t],ids=Object.keys(map).sort((a,b)=>String(map[b].date||map[b].shot||map[b]._c).localeCompare(String(map[a].date||map[a].shot||map[a]._c)));
   const name=t==='C'?'指示書':'現場ノート';
-  return `<section class="sec"><h2>${name}</h2><p class="hint" style="margin:0 0 12px">${t==='C'?'案件ごとに1枚。撮影の3日前までに作って渡します。':'撮影後48時間以内に書きます。'}</p><div class="bar"><button type="button" class="btn" data-new>＋ 新しい${name}</button></div></section><div class="list">${ids.length?ids.map(id=>{const v=map[id];return `<button type="button" class="item" data-open="${id}"><b>${esc(v.name||'（案件名なし）')}</b><span>${esc(v.date||v.shot||'日付未入力')}　${esc(v.client||'')}</span></button>`}).join(''):`<p class="empty">まだありません</p>`}</div>`;
+  return `<section class="sec"><h2>${name}</h2><p class="hint" style="margin:0 0 12px">${t==='C'?'案件ごとに1枚。撮影の3日前までに作って渡します。':'撮影後48時間以内に書きます。'}</p><div class="bar"><button type="button" class="btn" data-new>＋ 新しい${name}</button></div></section><div class="list">${ids.length?ids.map(id=>{const v=map[id];return `<button type="button" class="item" data-item="${id}"><b>${esc(v.name||'（案件名なし）')}</b><span>${esc(v.date||v.shot||'日付未入力')}　${esc(v.client||'')}</span></button>`}).join(''):`<p class="empty">まだありません</p>`}</div>`;
 }
 function viewEdit(){
   const {type,id}=S.edit,v=data[type][id];if(!v){S.edit=null;return viewList()}
@@ -470,7 +470,7 @@ document.addEventListener('click',e=>{
   if(d.rf!==undefined&&v){v.refl=v.refl||[{},{},{}];const r=v.refl[d.rf]=Object.assign({},v.refl[d.rf]);r[d.rk]=r[d.rk]===d.o?'':d.o;b.parentNode.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.o===r[d.rk]));save();return}
   if(d.copyb!==undefined&&v){let n=0;(v.refl||[]).forEach(r=>{if(r.item&&r.res){const id=Date.now().toString(36)+n++;data.checks[id]={date:v.shot||today(),case:v.name||'',item:r.item,res:r.res,memo:r.why||''};persist('checks',id)}});v.copied=n?today()+'・'+n+'件':v.copied;render();save();st(n?n+'件を書き写しました':'項目と結果を選んでください');return}
   if(d.new!==undefined){const id=Date.now().toString(36);data[S.tab][id]=S.tab==='C'?{_c:today()}:{_c:today(),filled:today()};S.edit={type:S.tab,id};persist(S.tab,id);render();scrollTo(0,0);return}
-  if(d.open){S.edit={type:S.tab,id:d.open};render();scrollTo(0,0);return}
+  if(d.item){S.edit={type:S.tab,id:d.item};render();scrollTo(0,0);return}
   if(d.back!==undefined){S.edit=null;render();return}
   if(d.del!==undefined){if(b.dataset.sure){remove(S.edit.type,S.edit.id);S.edit=null;render()}else{b.dataset.sure=1;b.textContent='もう一度押すと削除'}return}
   if(d.copy!==undefined){const t=S.tab==='A'?toText(A,data.cond,'■ 活動条件シート'):toText(S.edit.type==='C'?C:D,v,S.edit.type==='C'?'■ 指示書':'■ 現場ノート');showCopy(t);return}
