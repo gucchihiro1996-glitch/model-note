@@ -154,7 +154,7 @@ const A=[
 ];
 const CK=k=>({t:'chk',k,l:'確認した',small:1});
 const C=[
-{h:'1. 案件の基本',f:[{t:'text',k:'name',l:'案件名'},{t:'text',k:'client',l:'依頼元（事業者名）'},{t:'one',k:'kind',l:'撮影の種類',o:KIND},{t:'date',k:'date',l:'日付'},{t:'pair',l:'撮影時間',a:{t:'time',k:'start'},b:{t:'time',k:'end'}},{t:'sel',k:'hours',l:'拘束の予定',o:N([1,2,3,4,6,8],'時間')},{t:'calc',k:'meet',l:'集合時間（撮影開始の15分前）',fn:v=>{if(!v.start)return '開始時刻を入れると計算します';const[h,m]=v.start.split(':').map(Number),t=h*60+m-15;return `<b>${String(Math.floor((t+1440)%1440/60)).padStart(2,'0')}:${String((t+1440)%60).padStart(2,'0')}</b>`}},{t:'text',k:'addr',l:'集合場所の住所'},{t:'text',k:'bldg',l:'建物名・部屋（任意）'},{t:'text',k:'boss',l:'現場の責任者（名前）'},{t:'sel',k:'bossR',l:'責任者の役割',o:['カメラマン','ディレクター','店長・オーナー','担当者'],other:1},{t:'sel',k:'nS',l:'現場の人数：撮影',o:N([0,1,2,3,4],'名')},{t:'sel',k:'nH',l:'現場の人数：ヘアメイク',o:N([0,1,2,3],'名')},{t:'sel',k:'nO',l:'現場の人数：その他',o:N([0,1,2,3,4],'名')},{t:'one',k:'acc',l:'同行',o:['マネージャーが同行する','同行しない']},{t:'info',a:1,x:'<b>マネージャーは毎回同行します。</b>同行できない日は、原則として受けません。'},NOTE('accW','同行しない理由（任意）')]},
+{h:'1. 案件の基本',f:[{t:'text',k:'name',l:'案件名'},{t:'text',k:'client',l:'依頼元（事業者名）'},{t:'one',k:'kind',l:'撮影の種類',o:KIND},{t:'date',k:'date',l:'日付'},{t:'pair',l:'撮影時間',a:{t:'time',k:'start'},b:{t:'time',k:'end'}},{t:'sel',k:'hours',l:'拘束の予定',o:N([1,2,3,4,6,8],'時間')},{t:'calc',k:'meet',l:'集合時間（撮影開始の15分前）',fn:v=>{if(!v.start)return '開始時刻を入れると計算します';const[h,m]=v.start.split(':').map(Number),t=h*60+m-15;return `<b>${String(Math.floor((t+1440)%1440/60)).padStart(2,'0')}:${String((t+1440)%60).padStart(2,'0')}</b>`}},{t:'text',k:'addr',l:'集合場所の住所'},{t:'text',k:'bldg',l:'建物名・部屋（任意）'},{t:'text',k:'boss',l:'現場の責任者（名前）'},{t:'sel',k:'bossR',l:'責任者の役割',o:['カメラマン','ディレクター','店長・オーナー','担当者'],other:1},{t:'sel',k:'nS',l:'現場の人数：撮影',o:N([0,1,2,3,4],'名')},{t:'sel',k:'nH',l:'現場の人数：ヘアメイク',o:N([0,1,2,3],'名')},{t:'sel',k:'nO',l:'現場の人数：その他',o:N([0,1,2,3,4],'名')},{t:'one',k:'acc',l:'同行',o:['マネージャーが同行する','同行しない']},{t:'info',a:1,x:'<b>マネージャーは毎回同行します。</b>同行できない日は、原則として受けません。'},NOTE('accW','同行しない理由（任意）'),{t:'cal'}]},
 {h:'2. 撮影の流れ（予定）',f:[{t:'rows',k:'flow',d:['到着・挨拶・着替え','ヘアメイク','撮影（カット1：）','撮影（カット2：）','休憩','撮影（カット3：）','撮影の終了・着替え・解散']}]},
 {h:'3. 使用許諾の要点',f:[{t:'info',x:'撮影前に書面またはメッセージで確認したものを記録します。'},{t:'many',k:'media',l:'使う媒体',o:['チラシ・パンフレット','店頭での掲示','Webサイト','SNS','広告','その他']},CK('mediaOk'),{t:'sel',k:'term',l:'使う期間',o:['3か月','6か月','1年','2年','期限なし（要相談）']},{t:'pair',l:'期間（日付で決まっている場合）',a:{t:'date',k:'from'},b:{t:'date',k:'to'}},CK('periodOk'),{t:'many',k:'region',l:'使う地域',o:['熊本県内','福岡県内','全国','その他']},CK('regionOk'),{t:'one',k:'sec',l:'二次利用（ほかの用途への転用）',o:['なし','あり']},{t:'many',k:'secS',l:'ありの場合の内容',o:['別の広告に使う','別の店舗・会社で使う','動画に使う','その他'],when:v=>v.sec==='あり'},NOTE('secW','二次利用の詳しい内容（任意）'),CK('secOk'),{t:'one',k:'sns',l:'本人のSNSへの掲載',o:['不可','可']},{t:'date',k:'snsD',l:'解禁日'},CK('snsOk'),{t:'one',k:'nm',l:'名前の表記',o:['なし','あり']},{t:'sel',k:'nmT',l:'ありの場合の表記',o:['活動名','イニシャル','下の名前のみ'],other:1,when:v=>v.nm==='あり'},CK('nmOk')]},
 {h:'4. 顔出しレベルの確認',f:[{t:'one',k:'lv',l:'この案件のレベル',o:LV},{t:'chk',k:'lv1',l:'活動条件シートで決めた上限を超えていない'},{t:'chk',k:'lv2',l:'本人がこのレベルを確認した'}]},
@@ -222,6 +222,68 @@ function persist(type,id){
 function remove(type,id){delete data[type][id];if(db)db.doc(PATH[type]+'/'+id).delete().catch(()=>st('削除できませんでした'));else loc.set(type,data[type]);sync()}
 function cur(){if(S.tab==='A')return data.cond;if(S.edit)return data[S.edit.type][S.edit.id];return null}
 
+/* ---------- calendar (C 指示書) ---------- */
+// 日本時間はUTC+9で固定なので、端末の時差設定に左右されないようUTCに直して書き出す
+const JST=9*3600e3,MIN=60e3,DAY=24*3600e3,pad2=n=>String(n).padStart(2,'0');
+const calYmd=ms=>new Date(ms+JST).toISOString().slice(0,10).replace(/-/g,'');
+const calUtc=ms=>new Date(ms).toISOString().replace(/[-:]|\.\d+/g,'');
+const calDay=ms=>{const d=new Date(ms+JST);return `${d.getUTCFullYear()}年${d.getUTCMonth()+1}月${d.getUTCDate()}日（${'日月火水木金土'[d.getUTCDay()]}）`};
+const calHm=ms=>{const d=new Date(ms+JST);return pad2(d.getUTCHours())+':'+pad2(d.getUTCMinutes())};
+function calEvent(v){
+  const dm=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v.date||'');if(!dm)return null;
+  const day=Date.UTC(+dm[1],dm[2]-1,+dm[3])-JST;
+  const at=t=>{const m=/^(\d\d):(\d\d)/.exec(t||'');return m?day+(m[1]*60+ +m[2])*MIN:null};
+  const name=(v.name||'').trim(),loc=[v.addr,v.bldg].map(x=>(x||'').trim()).filter(Boolean).join(' ');
+  const s=at(v.start);let e=at(v.end),meet=null,from=day,to=day+DAY;const warn=[],desc=[];
+  if(!name)warn.push('案件名が未入力なので「撮影」とだけ入ります');
+  if(s===null){
+    warn.push('撮影の開始時間が未入力なので、終日の予定になります');
+    desc.push('撮影時間：'+(e===null?'未定':'開始未定〜'+calHm(e)),'集合時間：未定');
+  }else{
+    meet=s-15*MIN;from=meet;
+    if(e!==null&&e<s){e+=DAY;warn.push('終了が開始より早いので、翌日の終了として入ります')}
+    if(e===null||e===s){
+      const h=Number(v.hours);e=null;
+      to=h>0?meet+h*60*MIN:s+60*MIN;
+      warn.push(h>0?`終了時間が${v.end?'開始と同じ':'未入力'}なので、拘束の予定（集合から${h}時間）で仮に入ります`:`終了時間が${v.end?'開始と同じ':'未入力'}なので、開始から1時間で仮に入ります`);
+    }else to=e;
+    desc.push('撮影時間：'+calHm(s)+'〜'+(e===null?'終了未定':(calYmd(e)!==calYmd(s)?'翌日':'')+calHm(e)),'集合時間：'+(calYmd(meet)!==calYmd(s)?'前日':'')+calHm(meet)+'（撮影開始の15分前）');
+  }
+  if(!loc)warn.push('集合場所が未入力なので、場所は空のまま入ります');
+  desc.push('集合場所：'+(loc||'未定'));
+  return {title:name?'撮影：'+name:'撮影',allDay:s===null,from,to,loc,desc:desc.join('\n'),warn};
+}
+function calIcs(ev){
+  const x=t=>t.replace(/\\/g,'\\\\').replace(/[;,]/g,'\\$&').replace(/\r\n?|\n/g,'\\n');
+  // 1行75バイトまでの決まりに合わせて、文字の途中で切らずに折り返す
+  const fold=l=>{let out='',n=0;for(const c of l){const b=new TextEncoder().encode(c).length;if(n+b>75){out+='\r\n ';n=1}out+=c;n+=b}return out};
+  // UIDは毎回変える：同じUIDだと、日時を直して登録し直しても古い予定のまま残る場合があるため
+  const uid=Date.now().toString(36)+Math.random().toString(36).slice(2,10)+'@model-note';
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//model-note//JA','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT','UID:'+uid,'DTSTAMP:'+calUtc(Date.now())];
+  L.push(...(ev.allDay?['DTSTART;VALUE=DATE:'+calYmd(ev.from),'DTEND;VALUE=DATE:'+calYmd(ev.to)]:['DTSTART:'+calUtc(ev.from),'DTEND:'+calUtc(ev.to)]));
+  L.push('SUMMARY:'+x(ev.title));if(ev.loc)L.push('LOCATION:'+x(ev.loc));
+  L.push('DESCRIPTION:'+x(ev.desc),'END:VEVENT','END:VCALENDAR');
+  return L.map(fold).join('\r\n')+'\r\n';
+}
+function calGoogle(ev){
+  const f=ev.allDay?calYmd:calUtc;
+  return 'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:ev.title,dates:f(ev.from)+'/'+f(ev.to),ctz:'Asia/Tokyo',location:ev.loc,details:ev.desc});
+}
+function calBox(v){
+  const ev=calEvent(v);
+  if(!ev)return '<div class="calc">日付を入れると、カレンダーに登録できます</div>';
+  const when=ev.allDay?calDay(ev.from)+' 終日':calDay(ev.from)+' '+calHm(ev.from)+'〜'+(calYmd(ev.to)!==calYmd(ev.from)?calDay(ev.to)+' ':'')+calHm(ev.to);
+  return `<div class="calc" style="margin:0 0 8px"><b>${esc(ev.title)}</b><br>${when}${ev.allDay?'':'<small>集合時間から撮影終了まで（日本時間）</small>'}${ev.loc?`<small>場所：${esc(ev.loc)}</small>`:''}${ev.warn.map(w=>`<small>※ ${esc(w)}</small>`).join('')}</div>
+  <div class="bar" style="margin:0 0 8px"><button type="button" class="btn" data-ics>iPhoneのカレンダーに登録</button><a class="btn ghost" style="text-decoration:none" href="${esc(calGoogle(ev))}" target="_blank" rel="noopener noreferrer">Googleカレンダーに登録</a></div>
+  <p class="hint" style="margin:0">iPhoneは、ダウンロードしたファイルを開いて「追加」を押します。LINEの中で開いていて動かないときは、Safariで開き直してください。Googleは、上の内容を入れた登録画面が開くので「保存」を押します（内容はGoogleに送られます）。日時を直したときは、前に登録した予定を消してから登録し直してください。</p>`;
+}
+function calDownload(v){
+  const ev=calEvent(v);if(!ev)return;
+  const url=URL.createObjectURL(new Blob([calIcs(ev)],{type:'text/calendar;charset=utf-8'})),a=document.createElement('a');
+  a.href=url;a.download='satsuei-'+calYmd(ev.from)+'.ics';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);st('カレンダー用のファイルを作りました。開いて追加してください');
+}
+
 /* ---------- field rendering ---------- */
 const g=(v,k)=>v[k];
 function chip(k,o,on,multi){return `<button type="button" class="chip" data-k="${k}" data-o="${esc(o)}" data-m="${multi?1:''}" aria-pressed="${on}">${esc(o)}</button>`}
@@ -243,6 +305,7 @@ function field(f,v){
   case 'sel':{const vals=f.o.map(o=>Array.isArray(o)?o:[o,o]),cur=v[f.k],known=vals.some(o=>o[0]===String(cur)),extra=cur!==undefined&&cur!==''&&!known,oth=f.other&&(extra||S.oth[f.k]);
     return `<div class="f"><span class="lab">${esc(f.l)}</span><div class="chips">${vals.map(o=>`<button type="button" class="chip" data-k="${f.k}" data-o="${esc(o[0])}" aria-pressed="${String(cur)===o[0]}">${esc(o[1])}</button>`).join('')}${extra&&!f.other?`<button type="button" class="chip" data-k="${f.k}" data-o="${esc(cur)}" aria-pressed="true">${esc(cur)}${esc(f.u||'')}（入力済み）</button>`:''}${f.other?`<button type="button" class="chip" data-oth="${f.k}" aria-pressed="${!!oth}">${f.other==='num'?'ほかの金額':'その他'}</button>`:''}</div>${oth?`<div style="margin-top:8px">${f.other==='num'?`<div class="unit"><input id="f_${f.k}" type="number" inputmode="numeric" data-k="${f.k}" value="${esc(cur)}" aria-label="${esc(f.l)}"><span>円</span></div>`:`<input id="f_${f.k}" type="text" data-k="${f.k}" value="${esc(cur)}" aria-label="${esc(f.l)}">`}</div>`:''}</div>`}
   case 'note':{const val=v[f.k];if(!val&&!S.open[f.k])return `<div class="f" style="margin-top:-6px"><button type="button" class="btn del" style="min-height:40px;padding:6px 12px;font-size:14px" data-open="${f.k}">＋ ${esc(f.l)}</button></div>`;return `<div class="f"><label for="f_${f.k}">${esc(f.l)}</label><textarea id="f_${f.k}" data-k="${f.k}" style="min-height:64px">${esc(val)}</textarea></div>`}
+  case 'cal':return `<div class="f"><span class="lab">スマホのカレンダーに登録</span><div id="calbox">${calBox(v)}</div></div>`;
   case 'info':return `<div class="info${f.a?' alert':''}">${f.x}</div>`;
   case 'grid':return `<div class="f"><span class="lab">${esc(f.l)}</span><table class="grid"><tr><th></th>${SLOTS.map(s=>`<th>${s}</th>`).join('')}</tr>${DAYS.map((d,r)=>`<tr><td>${d}</td>${SLOTS.map((s,c)=>{const x=(v.days||{})[r+'_'+c]||'';return `<td><button type="button" class="cell ${({'○':'o','△':'t','×':'x'})[x]||''}" data-g="${r}_${c}" aria-label="${d} ${s} ${x||'未選択'}">${x}</button></td>`}).join('')}</tr>`).join('')}</table></div>`;
   case 'rows':{const rows=v[f.k]||f.d.map(c=>({t:'',c}));return `<div class="rows">${rows.map((r,i)=>`<div class="rw"><input type="time" id="f_${f.k}_${i}_t" data-r="${f.k}.${i}.t" value="${esc(r.t)}" aria-label="時刻"><input type="text" id="f_${f.k}_${i}_c" data-r="${f.k}.${i}.c" value="${esc(r.c)}" aria-label="内容"></div>`).join('')}</div><div class="bar"><button type="button" class="btn ghost" data-addrow="${f.k}">行を追加</button></div>`}
@@ -449,7 +512,7 @@ function showCopy(text){
 }
 
 /* ---------- events ---------- */
-const refreshCalc=()=>{const v=cur();if(!v)return;const sch=S.tab==='A'?A:S.edit?.type==='C'?C:D;sch.forEach(s=>s.f.forEach(f=>{if(f.t==='calc'){const el=document.querySelector(`[data-calc="${f.k}"]`);if(el)el.innerHTML=f.fn(v)}}))};
+const refreshCalc=()=>{const v=cur();if(!v)return;const sch=S.tab==='A'?A:S.edit?.type==='C'?C:D;sch.forEach(s=>s.f.forEach(f=>{if(f.t==='calc'){const el=document.querySelector(`[data-calc="${f.k}"]`);if(el)el.innerHTML=f.fn(v)}else if(f.t==='cal'){const el=document.getElementById('calbox');if(el)el.innerHTML=calBox(v)}}))};
 const save=()=>{if(S.tab==='A')persist('cond');else if(S.edit)persist(S.edit.type,S.edit.id)};
 document.addEventListener('input',e=>{
   const el=e.target;
@@ -473,6 +536,7 @@ document.addEventListener('click',e=>{
   if(d.open){S.edit={type:S.tab,id:d.open};render();scrollTo(0,0);return}
   if(d.back!==undefined){S.edit=null;render();return}
   if(d.del!==undefined){if(b.dataset.sure){remove(S.edit.type,S.edit.id);S.edit=null;render()}else{b.dataset.sure=1;b.textContent='もう一度押すと削除'}return}
+  if(d.ics!==undefined&&v){calDownload(v);return}
   if(d.copy!==undefined){const t=S.tab==='A'?toText(A,data.cond,'■ 活動条件シート'):toText(S.edit.type==='C'?C:D,v,S.edit.type==='C'?'■ 指示書':'■ 現場ノート');showCopy(t);return}
   if(d.s){const o=data.start;o[d.s]=!o[d.s];b.setAttribute('aria-pressed',o[d.s]);persist('start');const n=document.getElementById('sdone');if(n)n.textContent=doneCount();return}
   if(d.backup!==undefined){showCopy(JSON.stringify({v:1,data}));return}
