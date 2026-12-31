@@ -242,7 +242,7 @@ function field(f,v){
   case 'calc':return `<div class="f"><span class="lab">${esc(f.l)}</span><div class="calc" data-calc="${f.k}">${f.fn(v)}</div></div>`;
   case 'sel':{const vals=f.o.map(o=>Array.isArray(o)?o:[o,o]),cur=v[f.k],known=vals.some(o=>o[0]===String(cur)),extra=cur!==undefined&&cur!==''&&!known,oth=f.other&&(extra||S.oth[f.k]);
     return `<div class="f"><span class="lab">${esc(f.l)}</span><div class="chips">${vals.map(o=>`<button type="button" class="chip" data-k="${f.k}" data-o="${esc(o[0])}" aria-pressed="${String(cur)===o[0]}">${esc(o[1])}</button>`).join('')}${extra&&!f.other?`<button type="button" class="chip" data-k="${f.k}" data-o="${esc(cur)}" aria-pressed="true">${esc(cur)}${esc(f.u||'')}（入力済み）</button>`:''}${f.other?`<button type="button" class="chip" data-oth="${f.k}" aria-pressed="${!!oth}">${f.other==='num'?'ほかの金額':'その他'}</button>`:''}</div>${oth?`<div style="margin-top:8px">${f.other==='num'?`<div class="unit"><input id="f_${f.k}" type="number" inputmode="numeric" data-k="${f.k}" value="${esc(cur)}" aria-label="${esc(f.l)}"><span>円</span></div>`:`<input id="f_${f.k}" type="text" data-k="${f.k}" value="${esc(cur)}" aria-label="${esc(f.l)}">`}</div>`:''}</div>`}
-  case 'note':{const val=v[f.k];if(!val&&!S.open[f.k])return `<div class="f" style="margin-top:-6px"><button type="button" class="btn del" style="min-height:40px;padding:6px 12px;font-size:14px" data-note="${f.k}">＋ ${esc(f.l)}</button></div>`;return `<div class="f"><label for="f_${f.k}">${esc(f.l)}</label><textarea id="f_${f.k}" data-k="${f.k}" style="min-height:64px">${esc(val)}</textarea></div>`}
+  case 'note':{const val=v[f.k];if(!val&&!S.open[f.k])return `<div class="f" style="margin-top:-6px"><button type="button" class="btn del" style="min-height:40px;padding:6px 12px;font-size:14px" data-open="${f.k}">＋ ${esc(f.l)}</button></div>`;return `<div class="f"><label for="f_${f.k}">${esc(f.l)}</label><textarea id="f_${f.k}" data-k="${f.k}" style="min-height:64px">${esc(val)}</textarea></div>`}
   case 'info':return `<div class="info${f.a?' alert':''}">${f.x}</div>`;
   case 'grid':return `<div class="f"><span class="lab">${esc(f.l)}</span><table class="grid"><tr><th></th>${SLOTS.map(s=>`<th>${s}</th>`).join('')}</tr>${DAYS.map((d,r)=>`<tr><td>${d}</td>${SLOTS.map((s,c)=>{const x=(v.days||{})[r+'_'+c]||'';return `<td><button type="button" class="cell ${({'○':'o','△':'t','×':'x'})[x]||''}" data-g="${r}_${c}" aria-label="${d} ${s} ${x||'未選択'}">${x}</button></td>`}).join('')}</tr>`).join('')}</table></div>`;
   case 'rows':{const rows=v[f.k]||f.d.map(c=>({t:'',c}));return `<div class="rows">${rows.map((r,i)=>`<div class="rw"><input type="time" id="f_${f.k}_${i}_t" data-r="${f.k}.${i}.t" value="${esc(r.t)}" aria-label="時刻"><input type="text" id="f_${f.k}_${i}_c" data-r="${f.k}.${i}.c" value="${esc(r.c)}" aria-label="内容"></div>`).join('')}</div><div class="bar"><button type="button" class="btn ghost" data-addrow="${f.k}">行を追加</button></div>`}
@@ -269,7 +269,7 @@ function render(){
 function viewList(){
   const t=S.tab,map=data[t],ids=Object.keys(map).sort((a,b)=>String(map[b].date||map[b].shot||map[b]._c).localeCompare(String(map[a].date||map[a].shot||map[a]._c)));
   const name=t==='C'?'指示書':'現場ノート';
-  return `<section class="sec"><h2>${name}</h2><p class="hint" style="margin:0 0 12px">${t==='C'?'案件ごとに1枚。撮影の3日前までに作って渡します。':'撮影後48時間以内に書きます。'}</p><div class="bar"><button type="button" class="btn" data-new>＋ 新しい${name}</button></div></section><div class="list">${ids.length?ids.map(id=>{const v=map[id];return `<button type="button" class="item" data-open="${id}"><b>${esc(v.name||'（案件名なし）')}</b><span>${esc(v.date||v.shot||'日付未入力')}　${esc(v.client||'')}</span></button>`}).join(''):`<p class="empty">まだありません</p>`}</div>`;
+  return `<section class="sec"><h2>${name}</h2><p class="hint" style="margin:0 0 12px">${t==='C'?'案件ごとに1枚。撮影の3日前までに作って渡します。':'撮影後48時間以内に書きます。'}</p><div class="bar"><button type="button" class="btn" data-new>＋ 新しい${name}</button></div></section><div class="list">${ids.length?ids.map(id=>{const v=map[id];return `<button type="button" class="item" data-item="${id}"><b>${esc(v.name||'（案件名なし）')}</b><span>${esc(v.date||v.shot||'日付未入力')}　${esc(v.client||'')}</span></button>`}).join(''):`<p class="empty">まだありません</p>`}</div>`;
 }
 function viewEdit(){
   const {type,id}=S.edit,v=data[type][id];if(!v){S.edit=null;return viewList()}
@@ -470,7 +470,7 @@ document.addEventListener('click',e=>{
   if(d.rf!==undefined&&v){v.refl=v.refl||[{},{},{}];const r=v.refl[d.rf]=Object.assign({},v.refl[d.rf]);r[d.rk]=r[d.rk]===d.o?'':d.o;b.parentNode.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.o===r[d.rk]));save();return}
   if(d.copyb!==undefined&&v){let n=0;(v.refl||[]).forEach(r=>{if(r.item&&r.res){const id=Date.now().toString(36)+n++;data.checks[id]={date:v.shot||today(),case:v.name||'',item:r.item,res:r.res,memo:r.why||''};persist('checks',id)}});v.copied=n?today()+'・'+n+'件':v.copied;render();save();st(n?n+'件を書き写しました':'項目と結果を選んでください');return}
   if(d.new!==undefined){const id=Date.now().toString(36);data[S.tab][id]=S.tab==='C'?{_c:today()}:{_c:today(),filled:today()};S.edit={type:S.tab,id};persist(S.tab,id);render();scrollTo(0,0);return}
-  if(d.open){S.edit={type:S.tab,id:d.open};render();scrollTo(0,0);return}
+  if(d.item){S.edit={type:S.tab,id:d.item};render();scrollTo(0,0);return}
   if(d.back!==undefined){S.edit=null;render();return}
   if(d.del!==undefined){if(b.dataset.sure){remove(S.edit.type,S.edit.id);S.edit=null;render()}else{b.dataset.sure=1;b.textContent='もう一度押すと削除'}return}
   if(d.copy!==undefined){const t=S.tab==='A'?toText(A,data.cond,'■ 活動条件シート'):toText(S.edit.type==='C'?C:D,v,S.edit.type==='C'?'■ 指示書':'■ 現場ノート');showCopy(t);return}
@@ -478,7 +478,7 @@ document.addEventListener('click',e=>{
   if(d.backup!==undefined){showCopy(JSON.stringify({v:1,data}));return}
   if(d.restore!==undefined){document.getElementById('rs').innerHTML='<textarea id="rst" placeholder="ここにバックアップを貼り付け" aria-label="バックアップ"></textarea><div class="bar" style="margin-top:8px"><button type="button" class="btn" data-doRestore>この内容で戻す</button></div>';return}
   if(d.dorestore!==undefined){try{const o=JSON.parse(document.getElementById('rst').value);if(!o.data)throw 0;Object.keys(data).forEach(k=>{data[k]=o.data[k]||{};loc.set(k,data[k])});st('戻しました');render();sync()}catch(e){st('貼り付けた内容を読み取れませんでした')}return}
-  if(d.note){S.open[d.note]=1;render();const t=document.getElementById('f_'+d.note);t&&t.focus();return}
+  if(d.open){S.open[d.open]=1;render();const t=document.getElementById('f_'+d.open);t&&t.focus();return}
   if(d.oth){const v2=cur();if(!v2)return;S.oth[d.oth]=!S.oth[d.oth];if(!S.oth[d.oth]){const f=[...A,...C,...D].flatMap(x=>x.f).find(x=>x.k===d.oth);if(f){const vals=f.o.map(o=>Array.isArray(o)?o[0]:o);if(!vals.includes(String(v2[d.oth])))v2[d.oth]='';save()}}render();const t=document.getElementById('f_'+d.oth);t&&t.focus();return}
   if(d.qgo){const g=dg(),a=d.qgo;
     if(a==='begin'){g.ph='a';g.i=0}else if(a==='back'){g.i=Math.max(0,g.i-1)}
